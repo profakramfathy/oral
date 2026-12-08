@@ -2354,7 +2354,7 @@
         // =========================================================================
         // إعدادات الربط السحابي: Google Apps Script (Drive/Sheets) + Supabase
         // =========================================================================
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjZo9Ms0d7QzX7gFHS2eRSDak8tTT9h29vjAu7FEQaT0Hwwk8A5V3uqKlOVvf4JWMR/exec';
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMxyPblldzDLf_tqIDDW5m1h5Y_jWUYi1nyO9gmkFA0Rq3_0Br6xtzy0pVfincqHuP/exec';
         const SUPABASE_URL = 'https://qepuwvvbezxpwdmwcdgg.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlcHV3dnZiZXp4cHdkbXdjZGdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzE5MDIsImV4cCI6MjExMTgwNzkwMn0.yL8BR6CcOQh5jeUMW0tz3WkOW49x3RLSIYobTV7Llbc';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -2454,17 +2454,63 @@
         // =========================================================================
         // منطق جلسة الاختبار الشفوي الصوتي المباشر للطالب
         // =========================================================================
+        // إرسال المخالفة فور وقوعها إلى Google Sheets عبر Apps Script.
+        // نستخدم text/plain لتجنب طلب CORS التمهيدي (OPTIONS) غير المدعوم في Apps Script.
+        function sendOralIntegrityViolationToGoogle(eventItem) {
+            if (!activeOralStudent || !eventItem) return;
+            const payload = {
+                action: 'integrity_violation',
+                type: 'recordViolation',
+                studentName: activeOralStudent.name || '',
+                studentId: activeOralStudent.university_id || '',
+                universityId: activeOralStudent.university_id || '',
+                groupName: activeOralStudent.group_name || 'غير محدد',
+                examId: activeOralStudent.exam_id || activeOralStudent.exam_code || '',
+                questionNum: activeOralStudent.questionNum || '',
+                violationCount: oralViolationsCount,
+                violationEvents: [{
+                    type: eventItem.type,
+                    reason: eventItem.type,
+                    occurredAt: eventItem.occurredAt,
+                    timestamp: eventItem.occurredAt,
+                    count: eventItem.count
+                }]
+            };
+            try {
+                // وضع no-cors يجعل الاستجابة غير قابلة للقراءة من المتصفح، لكنه يسمح بإرسال الطلب البسيط.
+                // نجاح الإرسال النهائي يعتمد كذلك على نشر Apps Script بصلاحية الوصول المناسبة.
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload),
+                    keepalive: true
+                }).catch(err => console.warn('تعذر إرسال مخالفة النزاهة إلى Google Apps Script:', err));
+            } catch (err) {
+                console.warn('تعذر بدء إرسال مخالفة النزاهة:', err);
+            }
+        }
+
         function recordOralIntegrityViolation(reason) {
             const ws = document.getElementById('oralExamWorkspace');
             if (!activeOralStudent || !ws || !ws.classList.contains('active')) return;
             oralViolationsCount++;
-            oralViolationEvents.push({
+            const eventItem = {
                 type: reason,
                 occurredAt: new Date().toISOString(),
                 count: oralViolationsCount
-            });
+            };
+            oralViolationEvents.push(eventItem);
+            try {
+                sessionStorage.setItem('taqyeem_oral_violation_events', JSON.stringify({
+                    studentId: activeOralStudent.university_id || '',
+                    examId: activeOralStudent.exam_id || '',
+                    events: oralViolationEvents
+                }));
+            } catch (_storageError) {}
             const badge = document.getElementById('oralViolationBadge');
             if (badge) badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> عدد مخالفات النزاهة: ${oralViolationsCount}`;
+            sendOralIntegrityViolationToGoogle(eventItem);
         }
 
         document.addEventListener('visibilitychange', () => {
@@ -2496,6 +2542,7 @@
             };
             oralViolationsCount = 0;
             oralViolationEvents = [];
+            try { sessionStorage.removeItem('taqyeem_oral_violation_events'); } catch (_storageError) {}
 
             document.getElementById('oralStudentHeaderTitle').textContent = `جلسة الاختبار الشفوي — ${studentObj.name}`;
             document.getElementById('oralStudentHeaderSub').textContent = `الرقم الجامعي: ${studentObj.university_id} | المجموعة: ${studentObj.group_name || 'عام'} | سؤال رقم (${lastDigit})`;
@@ -2688,9 +2735,12 @@
             try {
                 const base64Audio = await blobToBase64Oral(oralRecordedBlob);
                 const payload = {
+                    action: 'save_oral_exam',
                     studentName: activeOralStudent.name,
                     studentId: activeOralStudent.university_id,
+                    universityId: activeOralStudent.university_id,
                     groupName: activeOralStudent.group_name || 'غير محدد',
+                    examId: activeOralStudent.exam_id || activeOralStudent.exam_code || '',
                     questionNum: activeOralStudent.questionNum,
                     violations: oralViolationsCount,
                     violationCount: oralViolationsCount,
