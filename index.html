@@ -1840,8 +1840,8 @@
                             </select>
                         </div>
                         <div class="quick-field full">
-                            <label for="examCode"><i class="fa-solid fa-key"></i> كود الاختبار الشفوي (اختياري للتحقق السحابي)</label>
-                            <input type="text" id="examCode" class="code-field" inputmode="numeric" maxlength="6" placeholder="4829 أو اتركه للدخول المباشر">
+                            <label for="examCode"><i class="fa-solid fa-key"></i> كود الاختبار الشفوي (خاص بمجموعتك)</label>
+                            <input type="text" id="examCode" class="code-field" inputmode="numeric" maxlength="6" placeholder="الكود الذي حدده عضو هيئة التدريس لمجموعتك" required>
                         </div>
                     </div>
                     <button type="submit" id="startExamBtn" class="btn-start">
@@ -2219,6 +2219,10 @@
                         <option value="مجموعة 7">مجموعة 7</option>
                         <option value="مجموعة 8">مجموعة 8</option>
                     </select>
+                </div>
+                <div class="form-group">
+                    <label for="modalStudentExamCode"><i class="fa-solid fa-key"></i> كود الاختبار الشفوي (خاص بمجموعتك)</label>
+                    <input type="text" id="modalStudentExamCode" inputmode="numeric" maxlength="6" placeholder="الكود الذي حدده عضو هيئة التدريس لمجموعتك" required>
                 </div>
                 <button type="submit" id="studentModalSubmitBtn" class="btn-start">
                     <span>دخول الطالب للاختبار الشفوي</span>
@@ -2700,35 +2704,24 @@
                 return;
             }
 
+            if (btn) btn.disabled = true;
+            const check = await verifyExamCodeForGroup(code, groupName);
+            if (btn) btn.disabled = false;
+            if (!check.ok) {
+                notify(check.message);
+                return;
+            }
+
             const rec = {
                 name: studentName,
                 university_id: universityId,
                 email: studentEmail,
                 group_name: groupName,
-                exam_code: code || 'ORAL-2026',
+                exam_code: code,
+                exam_id: check.exam.id,
+                exam_title: getExamDisplayTitle(check.exam) || ('اختبار شفوي ' + code),
                 entered_at: new Date().toLocaleTimeString('ar-EG')
             };
-
-            if (code) {
-                if (btn) btn.disabled = true;
-                try {
-                    const { data, error } = await supabaseClient.from('exams').select('*').eq('exam_code', code).maybeSingle();
-                    if (!error && data) {
-                        if (data.is_active === false || data.status === 'inactive' || data.status === 'closed') {
-                            notify('الاختبار (' + (data.title || code) + ') غير متاح حالياً');
-                            if (btn) btn.disabled = false;
-                            return;
-                        }
-                        rec.exam_id = data.id;
-                        rec.exam_title = data.title || ('اختبار شفوي ' + code);
-                    } else if (!error && !data) {
-                        notify('كود الاختبار غير صحيح، تأكد منه أو اتركه فارغًا للدخول المباشر');
-                        if (btn) btn.disabled = false;
-                        return;
-                    }
-                } catch (_e) {}
-                if (btn) btn.disabled = false;
-            }
 
             sessionStorage.setItem('taqyeem_student_session', JSON.stringify(rec));
             currentUserRole = 'student';
@@ -3165,11 +3158,12 @@
             }
         }
 
-        function handleStudentModalLogin() {
+        async function handleStudentModalLogin() {
             const studentName = document.getElementById('modalStudentName').value.trim();
             const studentEmail = document.getElementById('modalStudentEmail').value.trim();
             const universityId = document.getElementById('modalStudentUniId').value.trim();
             const groupName = document.getElementById('modalStudentGroup').value;
+            const examCodeVal = document.getElementById('modalStudentExamCode').value.trim();
 
             if (!studentName || !universityId || !groupName) {
                 notify('يرجى إدخال اسم الطالب والرقم الجامعي واختيار المجموعة');
@@ -3180,12 +3174,23 @@
                 return;
             }
 
+            const submitBtn = document.getElementById('studentModalSubmitBtn');
+            if (submitBtn) submitBtn.disabled = true;
+            const check = await verifyExamCodeForGroup(examCodeVal, groupName);
+            if (submitBtn) submitBtn.disabled = false;
+            if (!check.ok) {
+                notify(check.message);
+                return;
+            }
+
             const rec = {
                 name: studentName,
                 university_id: universityId,
                 email: studentEmail,
                 group_name: groupName,
-                exam_code: 'ORAL-2026',
+                exam_code: examCodeVal,
+                exam_id: check.exam.id,
+                exam_title: getExamDisplayTitle(check.exam) || ('اختبار شفوي ' + examCodeVal),
                 entered_at: new Date().toLocaleTimeString('ar-EG')
             };
 
@@ -3524,10 +3529,11 @@
                 listEl.innerHTML = data.map(ex => {
                     const examId = ex.id !== undefined && ex.id !== null ? String(ex.id) : '';
                     const code = ex.exam_code || ex.code || '---';
-                    const title = ex.title || ex.name || ('اختبار ' + code);
+                    const title = getExamDisplayTitle(ex) || ('اختبار ' + code);
+                    const grp = getExamGroup(ex) || 'كل المجموعات';
                     const active = !(ex.is_active === false || ex.status === 'inactive' || ex.status === 'closed');
                     return `<li>
-                        <span><strong>${esc(title)}</strong> — كود: <code>${esc(code)}</code> (${active ? 'نشط' : 'مغلق'})</span>
+                        <span><strong>${esc(title)}</strong> — <em>${esc(grp)}</em> — كود: <code>${esc(code)}</code> (${active ? 'نشط' : 'مغلق'})</span>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                             <button type="button" class="role-mini-btn secondary" style="color: #DC2626;" onclick="deleteExamRecord(${jsArg(examId)}, ${jsArg(code)}, ${jsArg(title)})"><i class="fa-solid fa-trash"></i> حذف</button>
                         </div>
@@ -3542,14 +3548,20 @@
             const titleInput = document.getElementById('facultyNewExamTitle');
             const codeInput = document.getElementById('facultyNewExamCode');
             const activeSelect = document.getElementById('facultyNewExamActive');
+            const groupSelect = document.getElementById('facultyNewExamGroup');
             const submitBtn = document.getElementById('facultyCreateExamBtn');
 
             const title = (titleInput?.value || '').trim();
             const examCode = (codeInput?.value || '').trim();
             const isActive = (activeSelect?.value || 'true') === 'true';
+            const groupName = groupSelect?.value || '';
 
-            if (!title || !examCode) {
-                notify('يرجى إدخال عنوان الاختبار وكود الاختبار');
+            if (!title || !examCode || !groupName) {
+                notify('يرجى إدخال عنوان الاختبار واختيار المجموعة وكتابة كود الاختبار');
+                return;
+            }
+            if (!/^[0-9]{3,6}$/.test(examCode)) {
+                notify('كود الاختبار يجب أن يكون من 3 إلى 6 أرقام');
                 return;
             }
 
@@ -3559,8 +3571,15 @@
             }
 
             try {
+                const { data: dupRows, error: dupError } = await supabaseClient.from('exams').select('id').eq('exam_code', examCode).limit(1);
+                if (!dupError && Array.isArray(dupRows) && dupRows.length > 0) {
+                    notify('هذا الكود مستخدم بالفعل، اختر كودًا مختلفًا لكل مجموعة');
+                    return;
+                }
+
                 const payload = {
                     title: title,
+                    group_name: groupName,
                     exam_code: examCode,
                     is_active: isActive,
                     status: isActive ? 'active' : 'inactive'
@@ -3570,6 +3589,11 @@
                 let { error } = await supabaseClient.from('exams').insert(payload);
                 if (error && (error.message || '').includes('created_by')) {
                     delete payload.created_by;
+                    error = (await supabaseClient.from('exams').insert(payload)).error;
+                }
+                if (error && (error.message || '').includes('group_name')) {
+                    delete payload.group_name;
+                    payload.title = '[' + groupName + '] ' + title;
                     error = (await supabaseClient.from('exams').insert(payload)).error;
                 }
                 if (error && (error.message || '').includes('status')) {
@@ -3584,7 +3608,7 @@
 
                 if (titleInput) titleInput.value = '';
                 if (codeInput) codeInput.value = '';
-                notify('تم إضافة الاختبار (' + title + ') بالكود (' + examCode + ') بنجاح');
+                notify('تم إضافة اختبار (' + groupName + ') بالكود (' + examCode + ') بنجاح');
                 await loadFacultyExamsList();
             } catch (_err) {
                 notify('حدث خطأ أثناء إضافة الاختبار');
@@ -3714,10 +3738,14 @@
                         </div>
                     </div>
                     <div class="role-box">
-                        <h4><i class="fa-solid fa-folder-plus"></i> إضافة اختبار شفوي جديد (exams)</h4>
+                        <h4><i class="fa-solid fa-folder-plus"></i> إضافة اختبار شفوي جديد بكود مستقل لكل مجموعة (exams)</h4>
                         <form class="role-inline-form" onsubmit="event.preventDefault(); createNewExamRecord();">
                             <input type="text" id="facultyNewExamTitle" placeholder="عنوان الاختبار الشفوي..." required>
-                            <input type="text" id="facultyNewExamCode" inputmode="numeric" maxlength="6" placeholder="كود الاختبار..." required>
+                            <select id="facultyNewExamGroup" aria-label="المجموعة المخصص لها الاختبار" required>
+                                <option value="">-- اختر المجموعة --</option>
+                                ${GROUP_OPTIONS.map(g => `<option value="${g}">${g}</option>`).join('')}
+                            </select>
+                            <input type="text" id="facultyNewExamCode" inputmode="numeric" maxlength="6" minlength="3" placeholder="كود اختبار هذه المجموعة (3–6 أرقام)..." required>
                             <select id="facultyNewExamActive" aria-label="حالة تفعيل الاختبار" style="grid-column: 1 / -1;">
                                 <option value="true">نشط ومتاح للطلاب</option>
                                 <option value="false">غير نشط حاليًا</option>
@@ -3761,6 +3789,41 @@
                 setTimeout(() => {
                     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 220);
+            }
+        }
+
+        const GROUP_OPTIONS = ['مجموعة 1','مجموعة 2','مجموعة 3','مجموعة 4','مجموعة 5','مجموعة 6','مجموعة 7','مجموعة 8'];
+        const GROUP_TAG_RE = /^\[(مجموعة \d+)\]\s*/;
+
+        function getExamGroup(ex) {
+            if (ex && ex.group_name) return String(ex.group_name);
+            const m = GROUP_TAG_RE.exec(String((ex && (ex.title || ex.name)) || ''));
+            return m ? m[1] : '';
+        }
+
+        function getExamDisplayTitle(ex) {
+            return String((ex && (ex.title || ex.name)) || '').replace(GROUP_TAG_RE, '');
+        }
+
+        async function verifyExamCodeForGroup(code, groupName) {
+            if (!/^[0-9]{3,6}$/.test(code)) {
+                return { ok: false, message: 'أدخل كود الاختبار الصحيح (أرقام فقط) الذي حدده عضو هيئة التدريس لمجموعتك' };
+            }
+            try {
+                const { data, error } = await supabaseClient.from('exams').select('*').eq('exam_code', code).limit(1);
+                if (error) return { ok: false, message: 'تعذر التحقق من الكود الآن: ' + error.message };
+                const exam = Array.isArray(data) ? data[0] : null;
+                if (!exam) return { ok: false, message: 'كود الاختبار غير صحيح' };
+                if (exam.is_active === false || exam.status === 'inactive' || exam.status === 'closed') {
+                    return { ok: false, message: 'الاختبار (' + (getExamDisplayTitle(exam) || code) + ') غير متاح حاليًا' };
+                }
+                const examGroup = getExamGroup(exam);
+                if (examGroup && examGroup !== groupName) {
+                    return { ok: false, message: 'هذا الكود مخصص لـ (' + examGroup + ') وليس لمجموعتك' };
+                }
+                return { ok: true, exam };
+            } catch (_e) {
+                return { ok: false, message: 'تعذر الاتصال بالخادم للتحقق من الكود' };
             }
         }
 
