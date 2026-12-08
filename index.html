@@ -1515,6 +1515,42 @@
             border-top: 1px dashed var(--border-color);
         }
 
+        /* وضع الاختبار: واجهة واحدة دون قوائم المنصة أو عناصر التنقل */
+        body.exam-session-active { overflow: hidden !important; }
+        body.exam-session-active > .top-platform-bar,
+        body.exam-session-active > header,
+        body.exam-session-active > main,
+        body.exam-session-active > footer,
+        body.exam-session-active > .hero-section > .hero-banner,
+        body.exam-session-active > .hero-section > .section-header,
+        body.exam-session-active > .hero-section > .activities-grid,
+        body.exam-session-active > .hero-section > .security-strip,
+        body.exam-session-active > .hero-section > .user-mgmt-banner,
+        body.exam-session-active > .hero-section > .role-dashboard-panel,
+        body.exam-session-active > .hero-section > .activity-card { display: none !important; }
+        body.exam-session-active #oralExamWorkspace {
+            display: flex !important; position: fixed !important; inset: 0 !important;
+            z-index: 99999 !important; width: 100vw !important; height: 100dvh !important;
+            max-height: 100dvh !important; overflow-y: auto !important; overflow-x: hidden !important;
+            margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+            padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+                     max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+            flex-direction: column; justify-content: center; gap: 12px;
+            background: var(--bg-body) !important;
+        }
+        body.exam-session-active #oralExamWorkspace .role-panel-header { margin: 0; }
+        body.exam-session-active #oralExamWorkspace .oral-question-card,
+        body.exam-session-active #oralExamWorkspace .recorder-stage { margin: 0; }
+        body.exam-session-active #oralExamWorkspace .oral-question-card { padding: 12px 14px; }
+        body.exam-session-active #oralExamWorkspace .oral-pledge { margin: 0; }
+        body.exam-session-active #oralExamWorkspace .oral-timer { font-size: clamp(2rem, 7vh, 3.1rem); }
+        body.exam-session-active #oralExamWorkspace .close-modal { display: none; }
+        @media (max-width: 600px) {
+            body.exam-session-active #oralExamWorkspace { justify-content: flex-start; }
+            body.exam-session-active #oralExamWorkspace .role-panel-header { align-items: flex-start; }
+            body.exam-session-active #oralExamWorkspace .role-panel-identity { flex-basis: 100%; }
+        }
+
         @media (max-width: 1024px) {
             .activities-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2361,6 +2397,7 @@
         let oralRemainingSeconds = MAX_ORAL_SECONDS;
         let activeOralStudent = null;
         let oralViolationsCount = 0;
+        let oralViolationEvents = [];
 
         let currentSessionUser = null;
         let currentUserRole = null;
@@ -2417,14 +2454,26 @@
         // =========================================================================
         // منطق جلسة الاختبار الشفوي الصوتي المباشر للطالب
         // =========================================================================
-        document.addEventListener('visibilitychange', () => {
+        function recordOralIntegrityViolation(reason) {
             const ws = document.getElementById('oralExamWorkspace');
-            if (document.hidden && ws && ws.classList.contains('active') && activeOralStudent) {
-                oralViolationsCount++;
-                const badge = document.getElementById('oralViolationBadge');
-                if (badge) {
-                    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> تنبيه نزاهة (${oralViolationsCount})`;
-                }
+            if (!activeOralStudent || !ws || !ws.classList.contains('active')) return;
+            oralViolationsCount++;
+            oralViolationEvents.push({
+                type: reason,
+                occurredAt: new Date().toISOString(),
+                count: oralViolationsCount
+            });
+            const badge = document.getElementById('oralViolationBadge');
+            if (badge) badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> عدد مخالفات النزاهة: ${oralViolationsCount}`;
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) recordOralIntegrityViolation('مغادرة صفحة الاختبار أو الانتقال إلى تبويب آخر');
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (activeOralStudent && !document.fullscreenElement) {
+                recordOralIntegrityViolation('الخروج من وضع ملء الشاشة');
             }
         });
 
@@ -2446,12 +2495,13 @@
                 questionText: qText
             };
             oralViolationsCount = 0;
+            oralViolationEvents = [];
 
             document.getElementById('oralStudentHeaderTitle').textContent = `جلسة الاختبار الشفوي — ${studentObj.name}`;
             document.getElementById('oralStudentHeaderSub').textContent = `الرقم الجامعي: ${studentObj.university_id} | المجموعة: ${studentObj.group_name || 'عام'} | سؤال رقم (${lastDigit})`;
             document.getElementById('oralQuestionBadge').innerHTML = `<i class="fa-solid fa-circle-question"></i><span>نموذج السؤال الشفوي رقم (${lastDigit})</span>`;
             document.getElementById('oralQuestionText').textContent = qText;
-            document.getElementById('oralViolationBadge').innerHTML = `<i class="fa-solid fa-shield-halved"></i> رصد النزاهة نشط`;
+            document.getElementById('oralViolationBadge').innerHTML = `<i class="fa-solid fa-shield-halved"></i> عدد مخالفات النزاهة: 0`;
 
             resetOralRecorderUI();
             document.getElementById('oralPledgeCheck').checked = false;
@@ -2462,6 +2512,7 @@
 
             const ws = document.getElementById('oralExamWorkspace');
             ws.classList.add('active');
+            document.body.classList.add('exam-session-active');
             ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
@@ -2469,7 +2520,9 @@
             stopOralRecording();
             if (oralMediaRecorder && oralMediaRecorder.stream) oralMediaRecorder.stream.getTracks().forEach(t => t.stop());
             document.getElementById('oralExamWorkspace').classList.remove('active');
+            document.body.classList.remove('exam-session-active');
             activeOralStudent = null;
+            if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
         }
 
         function resetOralRecorderUI() {
@@ -2639,6 +2692,10 @@
                     studentId: activeOralStudent.university_id,
                     groupName: activeOralStudent.group_name || 'غير محدد',
                     questionNum: activeOralStudent.questionNum,
+                    violations: oralViolationsCount,
+                    violationCount: oralViolationsCount,
+                    violationDetails: oralViolationEvents,
+                    violationEvents: oralViolationEvents,
                     audioData: base64Audio,
                     mimeType: oralRecordedBlob.type || oralRecordedMimeType || 'audio/webm'
                 };
@@ -2665,7 +2722,7 @@
                                 percentage: 0,
                                 violations: oralViolationsCount,
                                 duration_seconds: MAX_ORAL_SECONDS - oralRemainingSeconds,
-                                answers: { oral_question: activeOralStudent.questionNum, drive_url: result.fileUrl || '' }
+                                answers: { oral_question: activeOralStudent.questionNum, drive_url: result.fileUrl || '', violation_events: oralViolationEvents }
                             });
                         } catch (_e) {}
                     }
@@ -2702,6 +2759,13 @@
             if (studentEmail && !isValidOptionalEmail(studentEmail)) {
                 notify('صيغة الإيميل غير صحيحة، صحّحها أو اتركه فارغًا');
                 return;
+            }
+
+            // طلب ملء الشاشة مباشرة من تفاعل الطالب؛ المتصفح قد يرفضه وفق إعداداته.
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    notify('تعذر تفعيل ملء الشاشة تلقائيًا؛ استخدم زر F11 لإخفاء شريط المتصفح.');
+                });
             }
 
             if (btn) btn.disabled = true;
@@ -3664,6 +3728,46 @@
             }
         }
 
+        async function loadFacultyIntegrityReport() {
+            const rowsEl = document.getElementById('facultyIntegrityRows');
+            if (!rowsEl) return;
+            rowsEl.innerHTML = '<tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr>';
+            try {
+                const { data: exams, error: examsError } = await supabaseClient.from('exams').select('id');
+                if (examsError) throw examsError;
+                const examIds = (exams || []).map(x => x.id).filter(x => x !== null && x !== undefined);
+                if (!examIds.length) {
+                    rowsEl.innerHTML = '<tr><td colspan="4">لا توجد اختبارات مرتبطة بسجلات نزاهة حتى الآن.</td></tr>';
+                    ['facultyIntegrityTotal','facultyIntegrityStudents','facultyIntegrityFlagged'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='0'; });
+                    return;
+                }
+                const { data, error } = await supabaseClient.from('exam_results')
+                    .select('exam_id,student_name,university_id,violations,answers,created_at')
+                    .in('exam_id', examIds).order('created_at', { ascending: false });
+                if (error) throw error;
+                const records = data || [];
+                const total = records.reduce((sum, r) => sum + (Number(r.violations) || Number(r.answers?.violation_count) || 0), 0);
+                const flagged = records.filter(r => (Number(r.violations) || Number(r.answers?.violation_count) || 0) > 0);
+                const uniqueStudents = new Set(records.map(r => String(r.university_id || r.student_name || '')).filter(Boolean));
+                const setText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
+                setText('facultyIntegrityTotal', total);
+                setText('facultyIntegrityStudents', uniqueStudents.size);
+                setText('facultyIntegrityFlagged', flagged.length);
+                if (!records.length) {
+                    rowsEl.innerHTML = '<tr><td colspan="4">لا توجد نتائج اختبار مسجلة بعد.</td></tr>';
+                    return;
+                }
+                rowsEl.innerHTML = records.map(r => {
+                    const count = Number(r.violations) || Number(r.answers?.violation_count) || 0;
+                    const events = r.answers?.violation_events || [];
+                    const details = events.length ? events.map(e => `${esc(e.type || 'مغادرة صفحة الاختبار')} — ${esc(e.occurredAt || '')}`).join('<br>') : (count ? 'تم تسجيل العدد؛ تفاصيل الأحداث غير متاحة في هذا السجل' : 'لا توجد مخالفات');
+                    return `<tr><td>${esc(r.student_name || '—')}</td><td>${esc(r.university_id || '—')}</td><td><strong style="color:${count ? '#DC2626' : '#059669'}">${count}</strong></td><td style="white-space:normal;min-width:180px">${details}</td></tr>`;
+                }).join('');
+            } catch (err) {
+                rowsEl.innerHTML = `<tr><td colspan="4">تعذر تحميل المخالفات من قاعدة البيانات: ${esc(err.message || 'خطأ غير معروف')}</td></tr>`;
+            }
+        }
+
         function renderRoleDashboard(role, scrollToPanel = false) {
             const panel = document.getElementById('roleDashboardPanel');
             if (!panel) return;
@@ -3756,9 +3860,26 @@
                             </button>
                         </form>
                     </div>
+                    <div class="role-box" style="grid-column: 1 / -1;">
+                        <h4><i class="fa-solid fa-shield-halved"></i> سجل مخالفات النزاهة الأكاديمية للطلاب</h4>
+                        <div class="role-kpis" style="margin: 0 0 12px;">
+                            <div class="role-kpi-card"><span>إجمالي المخالفات المسجلة</span><strong id="facultyIntegrityTotal">—</strong></div>
+                            <div class="role-kpi-card"><span>عدد سجلات الطلاب</span><strong id="facultyIntegrityStudents">—</strong></div>
+                            <div class="role-kpi-card"><span>سجلات بها مخالفات</span><strong id="facultyIntegrityFlagged">—</strong></div>
+                        </div>
+                        <div class="rpt-table-wrap">
+                            <table class="rpt-table">
+                                <thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>عدد المخالفات</th><th>تفاصيل الرصد</th></tr></thead>
+                                <tbody id="facultyIntegrityRows"><tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="role-mini-btn" onclick="loadFacultyIntegrityReport()"><i class="fa-solid fa-rotate"></i> تحديث سجل النزاهة</button>
+                        <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">يعرض هذا التقرير المخالفات المحفوظة في جدول exam_results بقاعدة البيانات. ويُرسل عدد المخالفات وتفاصيلها أيضًا مع بيانات التسجيل إلى Google Apps Script.</p>
+                    </div>
                 `;
                 workspaceEl.insertAdjacentHTML('beforeend', oralQuestionsEditorHTML());
                 loadFacultyExamsList();
+                loadFacultyIntegrityReport();
             } else {
                 const st = studentSessionRaw ? JSON.parse(studentSessionRaw) : {};
                 workspaceEl.innerHTML = `
