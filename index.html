@@ -1,0 +1,3786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#003B46">
+    <title>شفوى | منظومة الاختبارات الشفوية الإلكترونية الآمنة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --petrol-dark: #003B46;
+            --petrol-main: #005F6B;
+            --petrol-teal: #008080;
+            --petrol-light: #00A896;
+            --petrol-soft: #E0F2F1;
+            --petrol-glow: rgba(0, 128, 128, 0.25);
+            --gold-accent: #C6922B;
+            --gold-soft: #FDF6E7;
+            --bg-body: #F4F8F9;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #EEF6F7;
+            --text-main: #102A30;
+            --text-muted: #526D73;
+            --border-color: #D5E5E7;
+            --danger: #DC2626;
+            --success: #10B981;
+            --shadow-sm: 0 4px 12px rgba(0, 59, 70, 0.06);
+            --shadow-md: 0 12px 28px rgba(0, 59, 70, 0.11);
+            --shadow-lg: 0 22px 44px rgba(0, 59, 70, 0.16);
+            --radius-xl: 24px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        [data-theme="dark"] {
+            --petrol-dark: #5EEAD4;
+            --petrol-main: #2DD4BF;
+            --petrol-teal: #14B8A6;
+            --petrol-light: #2DD4BF;
+            --petrol-soft: rgba(45, 212, 191, 0.14);
+            --petrol-glow: rgba(45, 212, 191, 0.25);
+            --gold-accent: #FBBF24;
+            --gold-soft: rgba(251, 191, 36, 0.14);
+            --bg-body: #07191E;
+            --bg-card: #0D272F;
+            --bg-subtle: #133540;
+            --text-main: #EFF8FA;
+            --text-muted: #94B7C2;
+            --border-color: #204A57;
+            --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+            --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 22px 44px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: rgba(0, 168, 150, 0.18);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 88px;
+            -webkit-text-size-adjust: 100%;
+            overflow-x: clip;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            overflow-x: clip;
+            width: 100%;
+            max-width: 100vw;
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(0, 168, 150, 0.08) 0%, transparent 38%),
+                radial-gradient(circle at 88% 82%, rgba(0, 95, 107, 0.09) 0%, transparent 45%);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        a, button, input, select, textarea, .portal-card, .tool-card {
+            touch-action: manipulation;
+        }
+
+        :focus-visible {
+            outline: 2.5px solid var(--petrol-light);
+            outline-offset: 2px;
+        }
+
+        .top-platform-bar {
+            background: linear-gradient(90deg, #002B33 0%, #004E59 50%, #006D77 100%);
+            color: #FFFFFF;
+            padding: 0.78rem clamp(12px, 4vw, 5%);
+            border-bottom: 2px solid var(--gold-accent);
+        }
+
+        .top-platform-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .platform-identity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1 1 280px;
+        }
+
+        .platform-badge-icon {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(0, 168, 150, 0.35));
+            border: 1.5px solid rgba(251, 191, 36, 0.65);
+            color: #5EEAD4;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .platform-title-wrap {
+            min-width: 0;
+        }
+
+        .platform-title-wrap h1 {
+            font-size: clamp(0.98rem, 2.2vw, 1.25rem);
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.35;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .platform-slogan {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: clamp(0.76rem, 1.6vw, 0.85rem);
+            color: #FDE68A;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .platform-slogan i {
+            color: #FBBF24;
+        }
+
+        .platform-quick-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .platform-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 6px 13px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .platform-link:hover, .platform-link.home-active {
+            background: #FBBF24;
+            color: #062126;
+            border-color: #FBBF24;
+        }
+
+        header {
+            background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0.72rem clamp(12px, 4vw, 5%);
+        }
+
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .developer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            min-width: 0;
+            flex: 1 1 260px;
+        }
+
+        .developer-logo {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            background: linear-gradient(135deg, #003B46, #008080);
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FBBF24;
+            font-size: 1.25rem;
+            box-shadow: 0 6px 16px var(--petrol-glow);
+        }
+
+        .developer-text {
+            min-width: 0;
+        }
+
+        .developer-text h2 {
+            font-size: clamp(0.92rem, 1.9vw, 1.05rem);
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .developer-text span {
+            font-size: clamp(0.71rem, 1.45vw, 0.77rem);
+            color: var(--petrol-light);
+            font-weight: 700;
+            display: block;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .nav-pill i { color: var(--petrol-light); }
+
+        .nav-pill:hover {
+            background: var(--petrol-soft);
+            border-color: var(--petrol-light);
+            transform: translateY(-2px);
+        }
+
+        .nav-pill.home-pill {
+            background: var(--petrol-soft);
+            border-color: var(--petrol-light);
+            color: var(--petrol-main);
+        }
+
+        .nav-pill.theme-btn {
+            background: var(--gold-soft);
+            border-color: rgba(198, 146, 43, 0.4);
+        }
+
+        .nav-pill.theme-btn i { color: var(--gold-accent); }
+
+        .nav-pill.primary {
+            background: linear-gradient(135deg, #005F6B, #00A896);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 14px var(--petrol-glow);
+        }
+
+        .nav-pill.primary i { color: inherit; }
+
+        [data-theme="dark"] .nav-pill.primary {
+            color: #04181D;
+            background: linear-gradient(135deg, #14B8A6, #5EEAD4);
+        }
+
+        .hero-section {
+            max-width: 1240px;
+            margin: 1.15rem auto 0.85rem;
+            padding: 0 clamp(12px, 4vw, 5%);
+        }
+
+        .hero-banner {
+            background: linear-gradient(125deg, #003B46 0%, #005F6B 55%, #008080 100%);
+            border-radius: var(--radius-xl);
+            padding: clamp(1.2rem, 3vw, 2.4rem);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+            gap: clamp(1.1rem, 2.5vw, 2rem);
+            align-items: center;
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: -45%;
+            left: -12%;
+            width: 440px;
+            height: 440px;
+            background: radial-gradient(circle, rgba(94, 234, 212, 0.22) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 0.85rem;
+        }
+
+        .hero-badge i { color: #5EEAD4; }
+
+        .hero-content h2 {
+            font-size: clamp(1.28rem, 2.8vw, 1.85rem);
+            font-weight: 800;
+            margin-bottom: 0.65rem;
+            line-height: 1.34;
+        }
+
+        .hero-content p {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: clamp(0.86rem, 1.6vw, 0.96rem);
+            margin-bottom: 1.15rem;
+        }
+
+        .hero-highlights {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .highlight-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 9px 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .highlight-pill i { color: #5EEAD4; flex-shrink: 0; }
+
+        .quick-exam-box {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: clamp(1.1rem, 2.4vw, 1.65rem);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 16px 36px rgba(0, 22, 28, 0.28);
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+        }
+
+        .quick-exam-box h3 {
+            font-size: clamp(1.02rem, 2vw, 1.18rem);
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .quick-exam-box h3 i { color: var(--petrol-light); }
+
+        .quick-exam-box > p {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .quick-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .quick-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .quick-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .quick-field label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quick-field label i { color: var(--petrol-light); }
+
+        .quick-field input, .quick-field select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 11px;
+            background: var(--bg-subtle);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        @media (min-width: 769px) {
+            .quick-field input, .quick-field select { font-size: 0.92rem; }
+        }
+
+        .quick-field input:focus, .quick-field select:focus {
+            outline: none;
+            border-color: var(--petrol-light);
+            box-shadow: 0 0 0 3px var(--petrol-soft);
+        }
+
+        .quick-field input.code-field {
+            text-align: center;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #005F6B, #00A896);
+            color: #fff;
+            border: none;
+            min-height: 46px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        [data-theme="dark"] .btn-start {
+            color: #04181D;
+            background: linear-gradient(135deg, #14B8A6, #5EEAD4);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px var(--petrol-glow);
+        }
+
+        .btn-start:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        /* واجهة التسجيل الصوتي الشفوي المتكاملة */
+        .oral-exam-workspace {
+            display: none;
+            background: var(--bg-card);
+            border: 2px solid var(--petrol-light);
+            border-top: 6px solid var(--gold-accent);
+            border-radius: var(--radius-xl);
+            padding: clamp(1.2rem, 3vw, 2.2rem);
+            margin-top: 1.4rem;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.28s ease-out;
+        }
+
+        .oral-exam-workspace.active {
+            display: block;
+        }
+
+        .oral-question-card {
+            background: var(--petrol-soft);
+            border: 1.5px solid var(--petrol-light);
+            border-right: 5px solid var(--petrol-main);
+            border-radius: var(--radius-md);
+            padding: 1.15rem 1.35rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .oral-q-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #003B46, #005F6B);
+            color: #5EEAD4;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .oral-q-text {
+            font-size: clamp(0.98rem, 2vw, 1.14rem);
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.65;
+        }
+
+        .recorder-stage {
+            background: var(--bg-subtle);
+            border: 1.5px dashed var(--petrol-light);
+            border-radius: var(--radius-lg);
+            padding: 1.4rem 1rem;
+            text-align: center;
+        }
+
+        .oral-timer {
+            font-size: clamp(2rem, 4vw, 2.6rem);
+            font-weight: 800;
+            color: var(--petrol-main);
+            font-variant-numeric: tabular-nums;
+            margin: 4px 0;
+        }
+
+        .oral-timer.warning {
+            color: var(--danger);
+            animation: pulseWarn 1s infinite;
+        }
+
+        @keyframes pulseWarn {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .rec-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .rec-btn {
+            min-height: 44px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .rec-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .rec-btn.record { background: #DC2626; color: #FFFFFF; }
+        .rec-btn.record:hover:not(:disabled) { background: #B91C1C; }
+        .rec-btn.stop { background: #1E293B; color: #FFFFFF; }
+        .rec-btn.reset { background: var(--bg-card); color: var(--text-main); border: 1.5px solid var(--border-color); }
+
+        .oral-pledge {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--gold-soft);
+            border: 1px solid rgba(198, 146, 43, 0.45);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin: 1rem 0;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .oral-pledge input {
+            width: 18px;
+            height: 18px;
+            margin-top: 4px;
+            accent-color: var(--petrol-main);
+        }
+
+        .oral-status-banner {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .oral-status-banner.loading { display: block; background: var(--petrol-soft); color: var(--petrol-main); border: 1px solid var(--petrol-light); }
+        .oral-status-banner.success { display: block; background: rgba(16, 185, 129, 0.14); color: #059669; border: 1px solid #10B981; }
+        .oral-status-banner.error { display: block; background: rgba(220, 38, 38, 0.12); color: #DC2626; border: 1px solid #DC2626; }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.6rem clamp(12px, 4vw, 5%) calc(3rem + var(--safe-bottom));
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 1.75rem 0 1.05rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+        .section-title .step-badge {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 10px;
+            background: var(--petrol-soft);
+            color: var(--petrol-main);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .section-title h3 { font-size: clamp(1.02rem, 2.1vw, 1.2rem); font-weight: 800; color: var(--text-main); }
+        .section-subtitle { font-size: 0.84rem; color: var(--text-muted); }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1.1rem;
+        }
+
+        .activity-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.2rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: var(--transition);
+            min-width: 0;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--petrol-light);
+            box-shadow: var(--shadow-md);
+        }
+
+        .activity-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 11px;
+            background: var(--petrol-soft);
+            color: var(--petrol-main);
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+        }
+
+        .activity-head h4 {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .activity-card p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .activity-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--petrol-main);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 800;
+            transition: var(--transition);
+        }
+
+        .activity-link:hover {
+            background: var(--petrol-soft);
+        }
+
+        .user-mgmt-banner {
+            background: linear-gradient(125deg, #003B46 0%, #005F6B 55%, #008080 100%);
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            border-radius: var(--radius-xl);
+            padding: clamp(1.2rem, 3vw, 2.2rem);
+            color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            margin-top: 2rem;
+        }
+
+        .user-mgmt-banner::before {
+            content: '';
+            position: absolute;
+            top: -45%;
+            left: -12%;
+            width: 440px;
+            height: 440px;
+            background: radial-gradient(circle, rgba(94, 234, 212, 0.22) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .user-mgmt-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.4rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .user-mgmt-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-mgmt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+
+        .user-mgmt-badge i {
+            color: #5EEAD4;
+        }
+
+        .user-mgmt-title h3 {
+            font-size: clamp(1.06rem, 2.2vw, 1.35rem);
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.3;
+        }
+
+        .user-mgmt-subtitle {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 700;
+        }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem; position: relative; z-index: 2; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.15rem; }
+
+        .user-mgmt-banner .portal-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+            box-shadow: 0 10px 24px rgba(0, 22, 28, 0.22);
+        }
+
+        .user-mgmt-banner .portal-card::before {
+            background: linear-gradient(90deg, #5EEAD4, var(--gold-accent));
+        }
+
+        .user-mgmt-banner .portal-card:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: #5EEAD4;
+            transform: translateY(-6px);
+            box-shadow: 0 16px 32px rgba(0, 22, 28, 0.34);
+        }
+
+        .user-mgmt-banner .icon-wrapper {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            color: #5EEAD4;
+        }
+
+        .user-mgmt-banner .portal-card:hover .icon-wrapper {
+            background: linear-gradient(135deg, #00A896, #5EEAD4);
+            color: #04181D;
+            border-color: #5EEAD4;
+        }
+
+        .user-mgmt-banner .portal-card h4 { color: #FFFFFF; }
+        .user-mgmt-banner .portal-card p { color: rgba(255, 255, 255, 0.92); }
+
+        .user-mgmt-banner .card-footer-btn {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+        }
+
+        .user-mgmt-banner .portal-card:hover .card-footer-btn {
+            background: #5EEAD4;
+            color: #04181D;
+            border-color: #5EEAD4;
+        }
+
+        .portal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.45rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--petrol-light), var(--petrol-main));
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .portal-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--petrol-light);
+        }
+
+        .portal-card:hover::before { opacity: 1; }
+
+        .icon-wrapper {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: var(--petrol-soft);
+            color: var(--petrol-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .portal-card:hover .icon-wrapper {
+            background: linear-gradient(135deg, #005F6B, #00A896);
+            color: #fff;
+            transform: scale(1.06) rotate(-3deg);
+        }
+
+        .portal-card h4 { font-size: 1.08rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.4rem; }
+        .portal-card p { font-size: 0.87rem; color: var(--text-muted); margin-bottom: 1.15rem; }
+
+        .card-footer-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            gap: 8px;
+        }
+
+        .portal-card:hover .card-footer-btn { background: var(--petrol-soft); color: var(--petrol-main); }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .tool-card:hover {
+            border-color: var(--petrol-light);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .tool-top { display: flex; align-items: flex-start; gap: 12px; }
+
+        .tool-icon {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 12px;
+            background: var(--petrol-soft);
+            color: var(--petrol-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            transition: var(--transition);
+        }
+
+        .tool-card:hover .tool-icon { background: var(--petrol-main); color: #fff; }
+        .tool-info { min-width: 0; }
+        .tool-info h5 { font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem; }
+        .tool-info p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
+
+        .tool-action-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--petrol-light);
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .security-strip {
+            margin-top: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-right: 5px solid var(--petrol-light);
+            border-radius: var(--radius-md);
+            padding: 1.1rem 1.4rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .security-items { display: flex; flex-wrap: wrap; gap: 1.15rem; }
+
+        .sec-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .sec-item i { color: var(--petrol-light); font-size: 1.08rem; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 22, 28, 0.68);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+            padding: 0.9rem;
+        }
+
+        .modal-backdrop.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-card);
+            color: var(--text-main);
+            width: 100%;
+            max-width: 460px;
+            max-height: calc(100dvh - 1.8rem);
+            overflow-y: auto;
+            border-radius: var(--radius-lg);
+            padding: clamp(1.15rem, 3vw, 1.8rem);
+            box-shadow: var(--shadow-lg);
+            border-top: 5px solid var(--petrol-light);
+            animation: popIn 0.24s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.94); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.05rem;
+            gap: 10px;
+        }
+
+        .modal-header h4 { font-size: 1.05rem; font-weight: 800; }
+
+        .close-modal {
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group { margin-bottom: 0.9rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.32rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        @media (min-width: 769px) {
+            .form-group input, .form-group select { font-size: 0.94rem; }
+        }
+
+        .role-notice-banner {
+            background: var(--petrol-soft);
+            border: 1px solid var(--petrol-light);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .role-notice-banner i { color: var(--petrol-main); margin-top: 3px; flex-shrink: 0; }
+
+        .toast {
+            position: fixed;
+            bottom: calc(16px + var(--safe-bottom));
+            left: 14px;
+            right: 14px;
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 13px 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            transform: translateY(160%);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 2000;
+            border-right: 4px solid var(--petrol-light);
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        footer {
+            text-align: center;
+            padding: 1.4rem clamp(12px, 4vw, 5%) calc(1.4rem + var(--safe-bottom));
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            line-height: 1.7;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .role-dashboard-panel {
+            display: none;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-top: 5px solid var(--petrol-light);
+            border-radius: var(--radius-xl);
+            padding: clamp(1.15rem, 3vw, 2.1rem);
+            margin-top: 1.6rem;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.28s ease-out;
+        }
+
+        .role-dashboard-panel.active { display: block; }
+
+        .role-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 1rem;
+            margin-bottom: 1.35rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .role-panel-identity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1 1 240px;
+        }
+
+        .role-panel-badge {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            border-radius: 14px;
+            background: var(--petrol-soft);
+            color: var(--petrol-main);
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+        }
+
+        .role-panel-identity h3 {
+            font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .role-panel-identity p {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .role-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .role-switch-btn {
+            min-height: 36px;
+            padding: 6px 12px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .role-switch-btn.active {
+            background: linear-gradient(135deg, #005F6B, #00A896);
+            color: #FFFFFF;
+            border-color: transparent;
+        }
+
+        [data-theme="dark"] .role-switch-btn.active {
+            color: #04181D;
+            background: linear-gradient(135deg, #14B8A6, #5EEAD4);
+        }
+
+        .role-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .role-kpi-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.15rem;
+            min-width: 0;
+        }
+
+        .role-kpi-card span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .role-kpi-card strong {
+            font-size: clamp(1.05rem, 2vw, 1.25rem);
+            font-weight: 800;
+            color: var(--petrol-main);
+        }
+
+        .role-workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.2rem;
+        }
+
+        .role-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            min-width: 0;
+        }
+
+        .role-box h4 {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-box h4 i { color: var(--petrol-light); flex-shrink: 0; }
+
+        .role-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .role-list li {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            word-break: break-word;
+        }
+
+        .role-inline-form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .role-inline-form input,
+        .role-inline-form select {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        @media (min-width: 769px) {
+            .role-inline-form input,
+            .role-inline-form select { font-size: 0.88rem; }
+        }
+
+        .perms-checklist {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .perms-checklist label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 32px;
+        }
+
+        .role-mini-btn {
+            min-height: 38px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            border: none;
+            background: linear-gradient(135deg, #005F6B, #00A896);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        [data-theme="dark"] .role-mini-btn {
+            color: #04181D;
+            background: linear-gradient(135deg, #14B8A6, #5EEAD4);
+        }
+
+        .role-mini-btn.secondary {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .exam-settings-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            margin-top: 0.25rem;
+        }
+        .exam-settings-box h4 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .exam-settings-box h4 i {
+            color: var(--petrol-light);
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .settings-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .settings-field label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+        .settings-field input,
+        .settings-field select {
+            width: 100%;
+            min-height: 40px;
+            padding: 7px 10px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 9px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+        .settings-checks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .settings-checks-grid label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .csv-import-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 1024px) {
+            .activities-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .hero-banner { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            html { scroll-padding-top: 120px; }
+            .top-platform-inner { justify-content: center; text-align: center; }
+            .platform-identity { flex-direction: column; gap: 8px; flex: 1 1 100%; }
+            .platform-title-wrap h1 { justify-content: center; }
+            .platform-quick-links { justify-content: center; gap: 6px; width: 100%; }
+            .platform-link { padding: 6px 10px; font-size: 0.76rem; flex: 1 1 calc(33.333% - 6px); }
+
+            header { padding: 0.65rem 12px; }
+            .header-inner { justify-content: center; text-align: center; gap: 8px; }
+            .developer-brand { flex-direction: column; gap: 6px; flex: 1 1 100%; }
+            .developer-logo { width: 38px; height: 38px; min-width: 38px; font-size: 1.05rem; border-radius: 11px; }
+            .nav-actions { width: 100%; justify-content: center; gap: 6px; }
+            .nav-pill { padding: 7px 10px; font-size: 0.78rem; min-height: 38px; flex: 1 1 calc(50% - 6px); }
+
+            .hero-highlights { grid-template-columns: 1fr; gap: 8px; }
+            .quick-form-grid { grid-template-columns: 1fr; gap: 9px; }
+            .activities-grid, .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 0.95rem; }
+
+            .user-mgmt-header { justify-content: center; text-align: center; }
+            .user-mgmt-title { justify-content: center; }
+
+            .role-kpis, .role-workspace-grid, .perms-checklist, .role-inline-form {
+                grid-template-columns: 1fr;
+            }
+            .role-panel-header { justify-content: center; text-align: center; }
+            .role-panel-identity { flex-direction: column; flex: 1 1 100%; }
+
+            .security-strip { flex-direction: column; align-items: stretch; gap: 0.85rem; }
+            .security-items { flex-direction: column; gap: 0.65rem; }
+        }
+
+        @media (max-width: 380px) {
+            .nav-pill { padding: 6px 8px; font-size: 0.73rem; gap: 4px; flex: 1 1 100%; }
+            .platform-link { padding: 5px 8px; font-size: 0.72rem; flex: 1 1 calc(50% - 6px); }
+        }
+
+        .standalone-profile-page, .standalone-subpage {
+            display: none;
+            min-height: 100dvh;
+            background: var(--bg-body);
+            color: var(--text-main);
+            padding-bottom: calc(2.5rem + var(--safe-bottom));
+        }
+        .standalone-profile-page.active, .standalone-subpage.active {
+            display: block;
+        }
+        body.profile-view-active > :not(#standaloneProfilePage):not(#toast) {
+            display: none !important;
+        }
+        body.subpage-view-active > :not(#standaloneSubpage):not(#toast):not(#authModal) {
+            display: none !important;
+        }
+        .spp-topbar {
+            background: linear-gradient(90deg, #002B33 0%, #004E59 55%, #006D77 100%);
+            color: #FFFFFF;
+            padding: 0.85rem clamp(12px, 4vw, 5%);
+            border-bottom: 2px solid var(--gold-accent);
+            position: sticky;
+            top: 0;
+            z-index: 1200;
+        }
+        .spp-topbar-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .spp-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: clamp(0.92rem, 2vw, 1.12rem);
+            min-width: 0;
+        }
+        .spp-brand i { color: #5EEAD4; flex-shrink: 0; }
+        .spp-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .spp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 7px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        .spp-btn:hover, .spp-btn.home-btn {
+            background: #FBBF24;
+            color: #062126;
+            border-color: #FBBF24;
+        }
+        .spp-container {
+            max-width: 1140px;
+            margin: 1.4rem auto 0;
+            padding: 0 clamp(12px, 4vw, 5%);
+        }
+        .spp-hero {
+            background: linear-gradient(125deg, #003B46 0%, #005F6B 55%, #008080 100%);
+            color: #FFFFFF;
+            border-radius: var(--radius-xl);
+            padding: clamp(1.3rem, 3.5vw, 2.3rem);
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 1.3rem;
+            align-items: center;
+            margin-bottom: 1.3rem;
+        }
+        .spp-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 2px solid rgba(251, 191, 36, 0.75);
+            display: grid;
+            place-items: center;
+            font-size: 2.2rem;
+            color: #5EEAD4;
+        }
+        .spp-hero h1 {
+            font-size: clamp(1.25rem, 2.7vw, 1.85rem);
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+        }
+        .spp-hero .spp-role {
+            color: #FDE68A;
+            font-weight: 800;
+            font-size: clamp(0.88rem, 1.8vw, 1.05rem);
+        }
+        .spp-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: clamp(1.15rem, 3vw, 1.8rem);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.25rem;
+        }
+        .spp-card h2 {
+            font-size: clamp(1.02rem, 2vw, 1.15rem);
+            font-weight: 800;
+            color: var(--petrol-main);
+            margin-bottom: 1rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .spp-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .spp-list li {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--petrol-light);
+            border-radius: 12px;
+            padding: 0.85rem 1.05rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.65;
+            word-break: break-word;
+        }
+        .spp-list li.gold-border {
+            border-right-color: var(--gold-accent);
+        }
+        @media (max-width: 720px) {
+            .spp-topbar-inner { justify-content: center; text-align: center; }
+            .spp-actions { width: 100%; justify-content: center; }
+            .spp-btn { flex: 1 1 calc(50% - 6px); }
+            .spp-hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                justify-items: center;
+            }
+        }
+
+        .rpt-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+        .rpt-table-wrap{overflow-x:auto;margin:10px 0}
+        .rpt-table{width:100%;border-collapse:collapse;font-size:.85rem}
+        .rpt-table th,.rpt-table td{padding:7px 10px;border-bottom:1px solid var(--border-color);text-align:right;white-space:nowrap}
+        .rpt-table th{background:var(--bg-subtle);color:var(--petrol-main)}
+        .rpt-bar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
+        .rpt-bar-row i{display:block;height:14px;border-radius:7px;background:var(--petrol-light);min-width:2px}
+        .rpt-badge{padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--petrol-soft);color:var(--petrol-main)}
+        .rpt-h{margin:14px 0 4px;font-size:.95rem;color:var(--petrol-main)}
+        .rpt-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md)}
+    </style>
+</head>
+<body>
+
+    <div class="top-platform-bar">
+        <div class="top-platform-inner">
+            <div class="platform-identity">
+                <div class="platform-badge-icon">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                </div>
+                <div class="platform-title-wrap">
+                    <h1>
+                        <i class="fa-solid fa-shield-halved" style="color: #5EEAD4;"></i>
+                        <span>شفوى — منظومة الاختبارات الشفوية الإلكترونية الآمنة</span>
+                    </h1>
+                    <p class="platform-slogan">
+                        <i class="fa-solid fa-award"></i>
+                        <span>نزاهة فى التقييم وثقة فى النتائج — تكامل مباشر مع Google Drive و Supabase</span>
+                    </p>
+                </div>
+            </div>
+            <div class="platform-quick-links">
+                <a href="?page=home" target="_blank" rel="noopener noreferrer" onclick="goHomePage(event)" class="platform-link home-active"><i class="fa-solid fa-house"></i><span>الصفحة الرئيسة</span></a>
+                <a href="?page=user-management" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-users-gear"></i><span>إدارة المستخدمين</span></a>
+                <a href="?page=activities" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-layer-group"></i><span>أنشطة المنصة</span></a>
+                <a href="?page=quick-entry" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-microphone"></i><span>دخول الاختبار الشفوي</span></a>
+                <a href="?page=security" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-headset"></i><span>الدعم الفني</span></a>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <a href="?page=akram-fathy-mostafa" target="_blank" rel="noopener noreferrer" class="developer-brand" title="فتح الصفحة التعريفية للأستاذ الدكتور / أكرم فتحى مصطفى في تبويب مستقل">
+                <div class="developer-logo">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="developer-text">
+                    <h2>الأستاذ الدكتور / أكرم فتحى مصطفى</h2>
+                    <span><i class="fa-solid fa-building-columns"></i> أستاذ تكنولوجيا التعليم بكلية التربية النوعية - جامعة قنا</span>
+                </div>
+            </a>
+
+            <nav class="nav-actions" aria-label="التنقل الرئيسي">
+                <a href="?page=home" target="_blank" rel="noopener noreferrer" onclick="goHomePage(event)" class="nav-pill home-pill">
+                    <i class="fa-solid fa-house"></i>
+                    <span>الصفحة الرئيسة</span>
+                </a>
+                <a href="?page=question-bank" target="_blank" rel="noopener noreferrer" class="nav-pill">
+                    <i class="fa-solid fa-database"></i>
+                    <span>بنك الأسئلة الشفوية</span>
+                </a>
+                <button type="button" class="nav-pill theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي والنهاري">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    <span id="themeLabel">الوضع الليلي</span>
+                </button>
+                <button type="button" class="nav-pill primary" id="authActionBtn" onclick="handleAuthButtonClick()">
+                    <i class="fa-solid fa-right-to-bracket" id="authBtnIcon"></i>
+                    <span id="authBtnLabel">تسجيل الدخول</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-section" id="quick-entry">
+        <div class="hero-banner">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>بيئة تقويم شفوي ذكية ومؤمّنة بالكامل (60 ثانية)</span>
+                </div>
+                <h2>إدارة وتنفيذ الاختبارات الشفوية الإلكترونية بدقة وموثوقية عالية</h2>
+                <p>واجهة موحدة متجاوبة مع الهاتف واللابتوب تجمع بين التسجيل الصوتي المباشر للطلاب وتوزيع الأسئلة تلقائياً حسب الرقم الجامعي، وحفظ التسجيلات في Google Drive مع الرقابة اللحظية.</p>
+                <div class="hero-highlights">
+                    <div class="highlight-pill"><i class="fa-solid fa-microphone-lines"></i><span>تسجيل مباشر 60 ثانية</span></div>
+                    <div class="highlight-pill"><i class="fa-brands fa-google-drive"></i><span>حفظ تلقائي في Drive</span></div>
+                    <div class="highlight-pill"><i class="fa-solid fa-user-shield"></i><span>رصد المخالفات آليًا</span></div>
+                </div>
+            </div>
+
+            <div class="quick-exam-box">
+                <h3><i class="fa-solid fa-id-card-clip"></i> دخول الطالب للاختبار الشفوي</h3>
+                <p>أدخل بياناتك الجامعية لفتح سؤالك الشفوي المخصص وبدء التسجيل الصوتي الآمن</p>
+                <form onsubmit="event.preventDefault(); startOralExamSession();">
+                    <div class="quick-form-grid">
+                        <div class="quick-field">
+                            <label for="studentFullName"><i class="fa-solid fa-user"></i> اسم الطالب</label>
+                            <input type="text" id="studentFullName" autocomplete="name" placeholder="الاسم رباعيًا" required>
+                        </div>
+                        <div class="quick-field">
+                            <label for="studentUniversityId"><i class="fa-solid fa-id-badge"></i> الرقم الجامعي / الجلوس</label>
+                            <input type="text" id="studentUniversityId" inputmode="numeric" placeholder="مثال: 20261045" required>
+                        </div>
+                        <div class="quick-field">
+                            <label for="studentQuickEmail"><i class="fa-solid fa-envelope"></i> الإيميل الجامعي (اختياري)</label>
+                            <input type="email" id="studentQuickEmail" autocomplete="email" inputmode="email" placeholder="student@svu.edu.eg (اختياري)">
+                        </div>
+                        <div class="quick-field">
+                            <label for="studentGroupSelect"><i class="fa-solid fa-users"></i> الشعبة / المجموعة</label>
+                            <select id="studentGroupSelect" required>
+                                <option value="">-- اختر المجموعة --</option>
+                                <option value="مجموعة 1">مجموعة 1</option>
+                                <option value="مجموعة 2">مجموعة 2</option>
+                                <option value="مجموعة 3">مجموعة 3</option>
+                                <option value="مجموعة 4">مجموعة 4</option>
+                                <option value="مجموعة 5">مجموعة 5</option>
+                                <option value="مجموعة 6">مجموعة 6</option>
+                                <option value="مجموعة 7">مجموعة 7</option>
+                                <option value="مجموعة 8">مجموعة 8</option>
+                            </select>
+                        </div>
+                        <div class="quick-field full">
+                            <label for="examCode"><i class="fa-solid fa-key"></i> كود الاختبار الشفوي (اختياري للتحقق السحابي)</label>
+                            <input type="text" id="examCode" class="code-field" inputmode="numeric" maxlength="6" placeholder="4829 أو اتركه للدخول المباشر">
+                        </div>
+                    </div>
+                    <button type="submit" id="startExamBtn" class="btn-start">
+                        <i class="fa-solid fa-microphone"></i>
+                        <span>دخول الطالب وفتح مسجل الاختبار الشفوي</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- مساحة عمل الاختبار الشفوي التفاعلية للطالب -->
+        <div id="oralExamWorkspace" class="oral-exam-workspace" aria-live="polite">
+            <div class="role-panel-header">
+                <div class="role-panel-identity">
+                    <div class="role-panel-badge">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                    </div>
+                    <div>
+                        <h3 id="oralStudentHeaderTitle">جلسة الاختبار الشفوي الإلكتروني</h3>
+                        <p id="oralStudentHeaderSub">يتم توزيع السؤال تلقائياً بناءً على خانة الآحاد في رقمك الجامعي</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span class="rpt-badge" id="oralViolationBadge"><i class="fa-solid fa-shield-halved"></i> رصد النزاهة نشط</span>
+                    <button type="button" class="role-mini-btn secondary" onclick="closeOralWorkspace()">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>إغلاق الجلسة</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="oral-question-card">
+                <div class="oral-q-badge" id="oralQuestionBadge">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>نموذج السؤال الشفوي رقم (0)</span>
+                </div>
+                <p class="oral-q-text" id="oralQuestionText"></p>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; font-weight: 700;">
+                    <i class="fa-solid fa-circle-info" style="color: var(--petrol-light);"></i>
+                    ابدأ التسجيل بذكر <strong>اسمك الرباعي ورقمك الجامعي</strong> في أول 5 ثوانٍ، ثم أجب بإيجاز ووضوح مع ذكر مثال تطبيقي من صياغتك خلال 60 ثانية.
+                </p>
+            </div>
+
+            <div class="recorder-stage">
+                <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-muted);">الوقت المتبقي للتسجيل الصوتي</div>
+                <div id="oralTimerDisplay" class="oral-timer">01:00</div>
+                <div id="oralRecordStatus" style="font-size: 0.9rem; font-weight: 800; color: var(--petrol-main);">
+                    جاهز للتسجيل — اضغط على «بدء التسجيل الصوتي»
+                </div>
+
+                <div class="rec-controls">
+                    <button type="button" id="btnOralRecord" class="rec-btn record">
+                        <i class="fa-solid fa-microphone"></i>
+                        <span>بدء التسجيل الصوتي</span>
+                    </button>
+                    <button type="button" id="btnOralStop" class="rec-btn stop" disabled>
+                        <i class="fa-solid fa-stop"></i>
+                        <span>إيقاف التسجيل</span>
+                    </button>
+                    <button type="button" id="btnOralReset" class="rec-btn reset" style="display: none;">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>إعادة التسجيل</span>
+                    </button>
+                </div>
+
+                <audio id="oralAudioPreview" controls style="width: 100%; margin-top: 14px; display: none; border-radius: 10px;"></audio>
+            </div>
+
+            <div class="oral-pledge">
+                <input type="checkbox" id="oralPledgeCheck">
+                <label for="oralPledgeCheck" style="cursor: pointer;">
+                    أقر بأن هذا التسجيل الصوتي بصوتي الشخصي وبدون قراءة حرفية من مذكرات أو مصادر خارجية، وأتحمل المسؤولية الأكاديمية الكاملة.
+                </label>
+            </div>
+
+            <button type="button" id="btnOralSubmit" class="btn-start" disabled>
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>رفع الإجابة الصوتية إلى Google Drive وتوثيقها في المنصة</span>
+            </button>
+
+            <div id="oralStatusBanner" class="oral-status-banner"></div>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="section-header" id="activities">
+            <div class="section-title">
+                <span class="step-badge"><i class="fa-solid fa-sparkles"></i></span>
+                <h3>ملخص أبرز نشاطات شفوى</h3>
+            </div>
+            <span class="section-subtitle">وصول سريع ومباشر إلى الخدمات الأساسية والتكامل السحابي</span>
+        </div>
+
+        <div class="activities-grid">
+            <div class="activity-card">
+                <div>
+                    <div class="activity-head">
+                        <div class="activity-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+                        <h4>عقد الاختبارات الشفوية الآمنة</h4>
+                    </div>
+                    <p>تسجيل صوتي مباشر من المتصفح بعدّاد 60 ثانية وتوزيع الأسئلة تلقائياً حسب الرقم الجامعي.</p>
+                </div>
+                <a href="?page=quick-entry" target="_blank" rel="noopener noreferrer" class="activity-link">
+                    <span><i class="fa-solid fa-bolt"></i> ابدأ اختباراً شفوياً الآن</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+
+            <div class="activity-card" id="question-bank">
+                <div>
+                    <div class="activity-head">
+                        <div class="activity-icon"><i class="fa-solid fa-photo-film"></i></div>
+                        <h4>بنوك الأسئلة الشفوية التفاعلية</h4>
+                    </div>
+                    <p>إدارة 10 نماذج أسئلة متكافئة (من 0 إلى 9) قابلة للتعديل الفوري والربط مع المقرر.</p>
+                </div>
+                <a href="?page=workflow" target="_blank" rel="noopener noreferrer" class="activity-link">
+                    <span><i class="fa-solid fa-database"></i> استكشف بنك الأسئلة</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-head">
+                        <div class="activity-icon"><i class="fa-brands fa-google-drive"></i></div>
+                        <h4>التخزين التلقائي في Google Drive</h4>
+                    </div>
+                    <p>حفظ الملف الصوتي باسم الطالب ورقمه الجامعي تلقائياً وتوثيق رابط الاستماع في Google Sheets.</p>
+                </div>
+                <a href="?page=security" target="_blank" rel="noopener noreferrer" class="activity-link">
+                    <span><i class="fa-solid fa-shield-halved"></i> ضوابط الأمان والنزاهة</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-head">
+                        <div class="activity-icon"><i class="fa-solid fa-chart-column"></i></div>
+                        <h4>رصد الدرجات والتقارير الفورية</h4>
+                    </div>
+                    <p>متابعة استجابات الـ 500 طالب، رصد التقديرات بمعيار التصحيح الرباعي، وتصدير الكشوف.</p>
+                </div>
+                <a href="?page=user-management" target="_blank" rel="noopener noreferrer" class="activity-link">
+                    <span><i class="fa-solid fa-users-gear"></i> إدارة المستخدمين والتقارير</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="section-header" id="workflow">
+            <div class="section-title">
+                <span class="step-badge"><i class="fa-solid fa-diagram-project"></i></span>
+                <h3>الأدوات والخدمات وفق تسلسل سير العمل</h3>
+            </div>
+            <span class="section-subtitle">من إعداد الأسئلة الشفوية إلى التسجيل الصوتي والتقييم</span>
+        </div>
+
+        <div class="grid-4">
+            <a href="?page=tool-question-bank" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+                <div class="tool-top">
+                    <div class="tool-icon"><i class="fa-solid fa-database"></i></div>
+                    <div class="tool-info">
+                        <h5>1. بنك الأسئلة الشفوية (0–9)</h5>
+                        <p>تخصيص 10 أسئلة سيناريو متكافئة تُوزع تلقائياً على الطلاب لمنع التشابه.</p>
+                    </div>
+                </div>
+                <div class="tool-action-label">
+                    <span><i class="fa-solid fa-folder-plus"></i> إدارة بنك الأسئلة</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+            </a>
+
+            <a href="?page=tool-scheduling" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+                <div class="tool-top">
+                    <div class="tool-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                    <div class="tool-info">
+                        <h5>2. ضبط زمن التسجيل (60 ثانية)</h5>
+                        <p>إيقاف آلي للتسجيل عند انتهاء الدقيقة لضمان العدالة وسرعة التصحيح.</p>
+                    </div>
+                </div>
+                <div class="tool-action-label">
+                    <span><i class="fa-solid fa-clock"></i> ضبط الجدولة والأكواد</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+            </a>
+
+            <a href="?page=tool-integrity" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+                <div class="tool-top">
+                    <div class="tool-icon"><i class="fa-solid fa-eye"></i></div>
+                    <div class="tool-info">
+                        <h5>3. الأمان وسجل النزاهة</h5>
+                        <p>رصد آلي لمحاولات مغادرة نافذة الاختبار أثناء التسجيل وتوثيقها.</p>
+                    </div>
+                </div>
+                <div class="tool-action-label">
+                    <span><i class="fa-solid fa-clipboard-list"></i> عرض سجل النزاهة</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+            </a>
+
+            <a href="?page=tool-analytics" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+                <div class="tool-top">
+                    <div class="tool-icon"><i class="fa-brands fa-google-drive"></i></div>
+                    <div class="tool-info">
+                        <h5>4. كشف Google Sheets & Drive</h5>
+                        <p>روابط استماع مباشرة لكل طالب مرتبة بالاسم والرقم الجامعي والمجموعة.</p>
+                    </div>
+                </div>
+                <div class="tool-action-label">
+                    <span><i class="fa-solid fa-file-export"></i> استعراض التحليلات</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+            </a>
+        </div>
+
+        <section id="roleDashboardPanel" class="role-dashboard-panel" aria-live="polite">
+            <div class="role-panel-header">
+                <div class="role-panel-identity">
+                    <div class="role-panel-badge" id="rolePanelBadge">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 id="rolePanelTitle">اللوحة التفاعلية</h3>
+                        <p id="rolePanelSubtitle">مرحباً بك في مساحة العمل المخصصة لدورك</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="role-switcher" id="roleSwitcher"></div>
+                    <a href="?page=home" onclick="goHomePage(event)" class="role-mini-btn secondary">
+                        <i class="fa-solid fa-house"></i>
+                        <span>الصفحة الرئيسة</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="role-kpis" id="roleKpis"></div>
+            <div class="role-workspace-grid" id="roleWorkspace"></div>
+        </section>
+
+        <section class="user-mgmt-banner" id="user-management">
+            <div class="user-mgmt-header">
+                <div class="user-mgmt-title">
+                    <div class="user-mgmt-badge">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>إدارة المستخدمين</span>
+                    </div>
+                    <div>
+                        <h3>بوابات الدخول المصنفة حسب الفئة الأكاديمية والرقابية</h3>
+                        <span class="user-mgmt-subtitle">اختر فئتك للدخول بصلاحياتك المخصصة</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="portal-card" onclick="openAuthModal('admin')">
+                    <div>
+                        <div class="icon-wrapper"><i class="fa-solid fa-user-shield"></i></div>
+                        <h4>مدير النظام (الإدارة والمراقبة)</h4>
+                        <p>الدخول من خلال الإدارة والمراقبة مع تخصيص كل الصلاحيات وإدارة المستخدمين والأدوار وسجلات النزاهة بالكامل.</p>
+                    </div>
+                    <div class="card-footer-btn">
+                        <span><i class="fa-solid fa-shield-halved"></i> دخول مدير النظام (الإدارة والمراقبة)</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </div>
+                </div>
+
+                <div class="portal-card" onclick="openAuthModal('faculty')">
+                    <div>
+                        <div class="icon-wrapper"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        <h4>عضو هيئة تدريس</h4>
+                        <p>إدارة أسئلة الاختبار الشفوي الـ 10، تعديلها مباشرة، جدولة الاختبارات، ومتابعة تقارير الأداء الفورية.</p>
+                    </div>
+                    <div class="card-footer-btn">
+                        <span><i class="fa-solid fa-user-tie"></i> دخول عضو هيئة تدريس</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </div>
+                </div>
+
+                <div class="portal-card" onclick="openAuthModal('student')">
+                    <div>
+                        <div class="icon-wrapper"><i class="fa-solid fa-user-graduate"></i></div>
+                        <h4>طالب</h4>
+                        <p>دخول الطالب بالاسم والرقم الجامعي (والإيميل الجامعي اختياري) لأداء الاختبار الشفوي الصوتي المباشر.</p>
+                    </div>
+                    <div class="card-footer-btn">
+                        <span><i class="fa-solid fa-microphone"></i> دخول الطالب للاختبار الشفوي</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="security-strip" id="security">
+            <div class="security-items">
+                <div class="sec-item"><i class="fa-solid fa-shield-halved"></i><span>الأمان والنزاهة</span></div>
+                <div class="sec-item"><i class="fa-brands fa-google-drive"></i><span>مزامنة Google Drive & Sheets نشطة</span></div>
+                <div class="sec-item"><i class="fa-solid fa-server"></i><span>اتصال سحابي مشفر (Supabase RLS)</span></div>
+            </div>
+            <span id="dbStatusBadge" style="font-size: 0.85rem; color: var(--petrol-light); font-weight: 700;">
+                <i class="fa-solid fa-circle-notch fa-spin" style="margin-left: 6px;"></i>
+                جاري التحقق من الاتصال...
+            </span>
+        </div>
+    </main>
+
+    <footer id="developer-info">
+        جميع الحقوق محفوظة &copy; 2026 — منظومة <strong>شفوى</strong> للاختبارات الشفوية الإلكترونية الآمنة | مطور المنصة: <a href="?page=akram-fathy-mostafa" target="_blank" rel="noopener noreferrer" style="color: var(--petrol-main); font-weight: 800; text-decoration: underline;">الأستاذ الدكتور / أكرم فتحى مصطفى</a>
+    </footer>
+
+    <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeAuthModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4 id="modalTitle">تسجيل الدخول إلى إدارة المستخدمين</h4>
+                <button type="button" class="close-modal" aria-label="إغلاق النافذة" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="form-group">
+                <label for="portalRole"><i class="fa-solid fa-users-gear"></i> فئة المستخدم</label>
+                <select id="portalRole" onchange="switchAuthModalRole(this.value)">
+                    <option value="admin">مدير النظام (الإدارة والمراقبة)</option>
+                    <option value="faculty">عضو هيئة تدريس</option>
+                    <option value="student">طالب</option>
+                </select>
+            </div>
+
+            <form id="staffLoginForm" onsubmit="event.preventDefault(); handleLogin();">
+                <div id="staffRoleBanner" class="role-notice-banner">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="staffRoleBannerText">دخول مدير النظام من خلال الإدارة والمراقبة — صلاحيات كاملة لتخصيص أدوار وصلاحيات المنصة.</span>
+                </div>
+                <div class="form-group">
+                    <label for="userEmail"><i class="fa-solid fa-envelope"></i> البريد الإلكتروني الجامعي</label>
+                    <input type="email" id="userEmail" autocomplete="email" inputmode="email" placeholder="name@university.edu.eg" required>
+                </div>
+                <div class="form-group">
+                    <label for="userPassword"><i class="fa-solid fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="userPassword" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="loginSubmitBtn" class="btn-start">
+                    <span>تأكيد الدخول الآمن</span>
+                    <i class="fa-solid fa-shield-halved"></i>
+                </button>
+            </form>
+
+            <form id="studentModalLoginForm" style="display: none;" onsubmit="event.preventDefault(); handleStudentModalLogin();">
+                <div class="role-notice-banner">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span>تخصيص دخول الطالب للاختبار الشفوي بالاسم والرقم الجامعي، والإيميل الجامعي اختياري.</span>
+                </div>
+                <div class="form-group">
+                    <label for="modalStudentName"><i class="fa-solid fa-user"></i> اسم الطالب</label>
+                    <input type="text" id="modalStudentName" autocomplete="name" placeholder="الاسم رباعيًا" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalStudentEmail"><i class="fa-solid fa-envelope"></i> الإيميل الجامعي (اختياري)</label>
+                    <input type="email" id="modalStudentEmail" autocomplete="email" inputmode="email" placeholder="student@svu.edu.eg (اختياري)">
+                </div>
+                <div class="form-group">
+                    <label for="modalStudentUniId"><i class="fa-solid fa-id-badge"></i> الرقم الجامعي / الجلوس</label>
+                    <input type="text" id="modalStudentUniId" inputmode="numeric" placeholder="مثال: 20261045" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalStudentGroup"><i class="fa-solid fa-users"></i> الشعبة / المجموعة</label>
+                    <select id="modalStudentGroup" required>
+                        <option value="">-- اختر المجموعة --</option>
+                        <option value="مجموعة 1">مجموعة 1</option>
+                        <option value="مجموعة 2">مجموعة 2</option>
+                        <option value="مجموعة 3">مجموعة 3</option>
+                        <option value="مجموعة 4">مجموعة 4</option>
+                        <option value="مجموعة 5">مجموعة 5</option>
+                        <option value="مجموعة 6">مجموعة 6</option>
+                        <option value="مجموعة 7">مجموعة 7</option>
+                        <option value="مجموعة 8">مجموعة 8</option>
+                    </select>
+                </div>
+                <button type="submit" id="studentModalSubmitBtn" class="btn-start">
+                    <span>دخول الطالب للاختبار الشفوي</span>
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <section id="standaloneProfilePage" class="standalone-profile-page" aria-label="الصفحة التعريفية للأستاذ الدكتور أكرم فتحى مصطفى">
+        <div class="spp-topbar">
+            <div class="spp-topbar-inner">
+                <div class="spp-brand">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>الصفحة التعريفية — الأستاذ الدكتور أكرم فتحى مصطفى</span>
+                </div>
+                <div class="spp-actions">
+                    <button type="button" class="spp-btn" onclick="toggleTheme()">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                        <span>تبديل المظهر</span>
+                    </button>
+                    <a href="?page=home" onclick="goHomePage(event)" class="spp-btn home-btn">
+                        <i class="fa-solid fa-house"></i>
+                        <span>الصفحة الرئيسة</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="spp-container">
+            <div class="spp-hero">
+                <div class="spp-avatar">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <h1>الأستاذ الدكتور أكرم فتحى مصطفى</h1>
+                    <p class="spp-role">أستاذ تكنولوجيا التعليم بكلية التربية النوعية بقنا - جامعة قنا ومستشار سابق بمركز تطوير التعليم الجامعي- جامعة الملك عبدالعزيز</p>
+                </div>
+            </div>
+
+            <div class="spp-card">
+                <h2><i class="fa-solid fa-building-columns"></i> المناصب والخبرات الأكاديمية</h2>
+                <ul class="spp-list">
+                    <li>أستاذ تكنولوجيا التعليم بكلية التربية النوعية بقنا - جامعة قنا</li>
+                    <li>مستشار سابق بمركز تطوير التعليم الجامعي- جامعة الملك عبدالعزيز</li>
+                </ul>
+            </div>
+
+            <div class="spp-card">
+                <h2><i class="fa-solid fa-award"></i> الجوائز والتكريمات العلمية</h2>
+                <ul class="spp-list">
+                    <li class="gold-border">جائزة أفضل بحث تربوي على مستوى الوطن العربي في الأداء التعليمي المتميز لجائزة الشيخ حمدان بن راشد آل مكتوم 2014</li>
+                    <li class="gold-border">جائزة إحراز الجوائز الدولية لجامعة الملك عبد العزيز 2016</li>
+                    <li class="gold-border">جائزة أفضل مؤلف كتاب بجامعة جنوب الوادي عام 2016 عن كتاب التطبيقات الذكية في الممارسات التعليمية كأول مؤلف علمي يدعم تقنية الواقع المعزز</li>
+                    <li class="gold-border">جوائز النشر العلمي بجامعة جنوب الوادي من عام 2016 وحتى عام 2018</li>
+                    <li class="gold-border">جائزة أحسن مؤلف بجامعة جنوب الوادي لعام 2019</li>
+                    <li class="gold-border">جائزة خليفة التربوية لعام 2020 فئة البحوث التربوية على مستوى الوطن العربى</li>
+                    <li class="gold-border">جائزة أفضل فريق عمل على مستوى جامعة جنوب الوادى عام 2023</li>
+                    <li class="gold-border">جائزة التفوق العلمي بجامعة قنا 2024</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="standaloneSubpage" class="standalone-subpage" aria-label="صفحة فرعية في شفوى">
+        <div class="spp-topbar">
+            <div class="spp-topbar-inner">
+                <div class="spp-brand">
+                    <i class="fa-solid fa-layer-group" id="subpageTopIcon"></i>
+                    <span id="subpageTopTitle">شفوى</span>
+                </div>
+                <div class="spp-actions">
+                    <button type="button" class="spp-btn" onclick="toggleTheme()">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                        <span>تبديل المظهر</span>
+                    </button>
+                    <a href="?page=home" onclick="goHomePage(event)" class="spp-btn home-btn">
+                        <i class="fa-solid fa-house"></i>
+                        <span>الصفحة الرئيسة</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="spp-container" id="subpageBodyContainer"></div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-info" style="color: var(--petrol-light);"></i>
+        <span id="toastMsg">رسالة النظام</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // إعدادات الربط السحابي: Google Apps Script (Drive/Sheets) + Supabase
+        // =========================================================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjZo9Ms0d7QzX7gFHS2eRSDak8tTT9h29vjAu7FEQaT0Hwwk8A5V3uqKlOVvf4JWMR/exec';
+        const SUPABASE_URL = 'https://qepuwvvbezxpwdmwcdgg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlcHV3dnZiZXp4cHdkbXdjZGdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzE5MDIsImV4cCI6MjExMTgwNzkwMn0.yL8BR6CcOQh5jeUMW0tz3WkOW49x3RLSIYobTV7Llbc';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // بنك الأسئلة الشفوية الـ 10 (يُحفظ محلياً ويمكن لعضو هيئة التدريس تعديله)
+        const DEFAULT_ORAL_QUESTIONS = {
+            "0": "سؤال (0): وضّح الفرق الجوهري بين الوسائل التعليمية التقليدية والتكنولوجيا الرقمية التفاعلية في الموقف التعليمي، مع ذكر مثال تطبيقي من صياغتك.",
+            "1": "سؤال (1): متى تفضّل استخدام التعلم المتزامن بدلاً من التعلم غير المتزامن مع طلاب المرحلة الجامعية؟ برّر اختيارك بمثال عملي.",
+            "2": "سؤال (2): كيف يسهم التصميم التعليمي الجيد في تقليل العبء المعرفي لدى المتعلم أثناء عرض المحتوى الرقمي؟ اذكر مثالاً تطبيقياً.",
+            "3": "سؤال (3): قارن بإيجاز بين الواقع الافتراضي (VR) والواقع المعزز (AR) من حيث توظيفهما في تدريس المقررات العملية، مع مثال لكل منهما.",
+            "4": "سؤال (4): ما أهم معيارين يجب توافرهما عند اختيار مورد تعليمي مفتوح (OER) لإعادة استخدامه في مقرر دراسي؟ وضّح بمثال.",
+            "5": "سؤال (5): كيف يمكن توظيف التغذية الراجعة الفورية في الاختبارات الإلكترونية لتحسين دافعية الطلاب وتصحيح أخطائهم المفاهيمية؟",
+            "6": "سؤال (6): اذكر موقفاً تعليمياً يكون فيه الفيديو التفاعلي أكثر فاعلية من العرض التقديمي الثابت، مبيّناً سبب تفوقه بمثال.",
+            "7": "سؤال (7): ما الدور الذي تلعبه مبادئ تفاعل الإنسان مع الحاسب (HCI) في تصميم واجهات منصات التعلم سهلة الاستخدام؟ اذكر مثالاً.",
+            "8": "سؤال (8): كيف يمكن الاستفادة من أدوات الذكاء الاصطناعي التوليدي في دعم تعلم الطالب دون الإخلال بالأمانة العلمية؟ قدّم مثالاً عملياً.",
+            "9": "سؤال (9): وضّح كيف يحقق نموذج الصف المقلوب (Flipped Classroom) استثماراً أفضل لوقت المحاضرة الحضورية، مع ذكر مثال تطبيقي."
+        };
+
+        function getOralQuestionsBank() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('taqyeem_oral_questions_bank') || 'null');
+                if (saved && typeof saved === 'object') {
+                    return { ...DEFAULT_ORAL_QUESTIONS, ...saved };
+                }
+            } catch (_e) {}
+            return { ...DEFAULT_ORAL_QUESTIONS };
+        }
+
+        function saveOralQuestionsBank(bankObj) {
+            localStorage.setItem('taqyeem_oral_questions_bank', JSON.stringify(bankObj));
+        }
+
+        // متغيرات جلسة التسجيل الصوتي الشفوي
+        const MAX_ORAL_SECONDS = 60;
+        let oralMediaRecorder = null;
+        let oralAudioChunks = [];
+        let oralRecordedBlob = null;
+        let oralRecordedMimeType = 'audio/webm';
+        let oralTimerInterval = null;
+        let oralRemainingSeconds = MAX_ORAL_SECONDS;
+        let activeOralStudent = null;
+        let oralViolationsCount = 0;
+
+        let currentSessionUser = null;
+        let currentUserRole = null;
+
+        const ROLE_LABELS = {
+            admin: 'مدير النظام (الإدارة والمراقبة)',
+            faculty: 'عضو هيئة تدريس',
+            student: 'طالب'
+        };
+
+        const ALL_SYSTEM_PERMISSIONS = [
+            { key: 'manage_users', label: 'إدارة المستخدمين والأدوار' },
+            { key: 'manage_permissions', label: 'تخصيص الصلاحيات الكاملة' },
+            { key: 'manage_question_bank', label: 'إدارة بنوك الأسئلة الشفوية' },
+            { key: 'schedule_exams', label: 'جدولة الاختبارات والأكواد' },
+            { key: 'monitor_integrity', label: 'المراقبة وسجلات النزاهة' },
+            { key: 'view_analytics', label: 'التحليل الإحصائي والتقارير' },
+            { key: 'system_settings', label: 'إعدادات النظام والأمان' },
+            { key: 'take_exams', label: 'دخول وتأدية الاختبارات الشفوية' }
+        ];
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('taqyeem_theme', theme);
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (theme === 'dark') {
+                if (icon) icon.className = 'fa-solid fa-sun';
+                if (label) label.textContent = 'الوضع النهاري';
+                if (metaTheme) metaTheme.setAttribute('content', '#07191E');
+            } else {
+                if (icon) icon.className = 'fa-solid fa-moon';
+                if (label) label.textContent = 'الوضع الليلي';
+                if (metaTheme) metaTheme.setAttribute('content', '#003B46');
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            applyTheme(current === 'light' ? 'dark' : 'light');
+        }
+
+        function goHomePage(event) {
+            if (event) event.preventDefault();
+            document.body.classList.remove('profile-view-active', 'subpage-view-active');
+            document.getElementById('standaloneProfilePage')?.classList.remove('active');
+            document.getElementById('standaloneSubpage')?.classList.remove('active');
+            const cleanUrl = window.location.pathname;
+            history.replaceState(null, '', cleanUrl);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // منطق جلسة الاختبار الشفوي الصوتي المباشر للطالب
+        // =========================================================================
+        document.addEventListener('visibilitychange', () => {
+            const ws = document.getElementById('oralExamWorkspace');
+            if (document.hidden && ws && ws.classList.contains('active') && activeOralStudent) {
+                oralViolationsCount++;
+                const badge = document.getElementById('oralViolationBadge');
+                if (badge) {
+                    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> تنبيه نزاهة (${oralViolationsCount})`;
+                }
+            }
+        });
+
+        function formatOralSeconds(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function launchOralWorkspace(studentObj) {
+            const bank = getOralQuestionsBank();
+            const cleanId = String(studentObj.university_id || '').replace(/[^0-9]/g, '') || '0';
+            const lastDigit = cleanId.charAt(cleanId.length - 1);
+            const qText = bank[lastDigit] || DEFAULT_ORAL_QUESTIONS['0'];
+
+            activeOralStudent = {
+                ...studentObj,
+                questionNum: lastDigit,
+                questionText: qText
+            };
+            oralViolationsCount = 0;
+
+            document.getElementById('oralStudentHeaderTitle').textContent = `جلسة الاختبار الشفوي — ${studentObj.name}`;
+            document.getElementById('oralStudentHeaderSub').textContent = `الرقم الجامعي: ${studentObj.university_id} | المجموعة: ${studentObj.group_name || 'عام'} | سؤال رقم (${lastDigit})`;
+            document.getElementById('oralQuestionBadge').innerHTML = `<i class="fa-solid fa-circle-question"></i><span>نموذج السؤال الشفوي رقم (${lastDigit})</span>`;
+            document.getElementById('oralQuestionText').textContent = qText;
+            document.getElementById('oralViolationBadge').innerHTML = `<i class="fa-solid fa-shield-halved"></i> رصد النزاهة نشط`;
+
+            resetOralRecorderUI();
+            document.getElementById('oralPledgeCheck').checked = false;
+            document.getElementById('btnOralSubmit').disabled = true;
+            const statusBanner = document.getElementById('oralStatusBanner');
+            statusBanner.className = 'oral-status-banner';
+            statusBanner.style.display = 'none';
+
+            const ws = document.getElementById('oralExamWorkspace');
+            ws.classList.add('active');
+            ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeOralWorkspace() {
+            stopOralRecording();
+            if (oralMediaRecorder && oralMediaRecorder.stream) oralMediaRecorder.stream.getTracks().forEach(t => t.stop());
+            document.getElementById('oralExamWorkspace').classList.remove('active');
+            activeOralStudent = null;
+        }
+
+        function resetOralRecorderUI() {
+            oralRecordedBlob = null;
+            oralAudioChunks = [];
+            oralRemainingSeconds = MAX_ORAL_SECONDS;
+            const timerEl = document.getElementById('oralTimerDisplay');
+            const statusEl = document.getElementById('oralRecordStatus');
+            const previewEl = document.getElementById('oralAudioPreview');
+            const btnRec = document.getElementById('btnOralRecord');
+            const btnStop = document.getElementById('btnOralStop');
+            const btnReset = document.getElementById('btnOralReset');
+
+            timerEl.textContent = formatOralSeconds(MAX_ORAL_SECONDS);
+            timerEl.classList.remove('warning');
+            statusEl.textContent = 'جاهز للتسجيل — اضغط على «بدء التسجيل الصوتي»';
+            statusEl.style.color = 'var(--petrol-main)';
+            previewEl.style.display = 'none';
+            if (previewEl.src && previewEl.src.startsWith('blob:')) URL.revokeObjectURL(previewEl.src);
+            previewEl.removeAttribute('src');
+            btnRec.disabled = false;
+            btnStop.disabled = true;
+            btnReset.disabled = false;
+            btnReset.style.display = 'none';
+            const pledgeEl = document.getElementById('oralPledgeCheck');
+            if (pledgeEl) pledgeEl.disabled = false;
+            if (oralTimerInterval) { clearInterval(oralTimerInterval); oralTimerInterval = null; }
+            updateOralSubmitButtonState();
+        }
+
+        function updateOralSubmitButtonState() {
+            const btnSubmit = document.getElementById('btnOralSubmit');
+            const pledge = document.getElementById('oralPledgeCheck');
+            if (!btnSubmit || !pledge) return;
+            btnSubmit.disabled = !(oralRecordedBlob !== null && pledge.checked && activeOralStudent !== null);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnRec = document.getElementById('btnOralRecord');
+            const btnStop = document.getElementById('btnOralStop');
+            const btnReset = document.getElementById('btnOralReset');
+            const pledge = document.getElementById('oralPledgeCheck');
+            const btnSubmit = document.getElementById('btnOralSubmit');
+            const uniInput = document.getElementById('studentUniversityId');
+
+            if (uniInput) {
+                uniInput.addEventListener('input', () => {
+                    uniInput.value = uniInput.value.replace(/[^0-9]/g, '');
+                });
+            }
+
+            if (pledge) {
+                pledge.addEventListener('change', updateOralSubmitButtonState);
+            }
+
+            if (btnRec) {
+                btnRec.addEventListener('click', async () => {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        notify('المتصفح الحالي لا يدعم التسجيل الصوتي المباشر، استخدم Chrome أو Edge أو Safari حديث');
+                        return;
+                    }
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+                        oralRecordedMimeType = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
+
+                        oralMediaRecorder = oralRecordedMimeType
+                            ? new MediaRecorder(stream, { mimeType: oralRecordedMimeType })
+                            : new MediaRecorder(stream);
+
+                        if (!oralRecordedMimeType && oralMediaRecorder.mimeType) {
+                            oralRecordedMimeType = oralMediaRecorder.mimeType;
+                        }
+
+                        oralAudioChunks = [];
+                        oralRecordedBlob = null;
+                        document.getElementById('oralAudioPreview').style.display = 'none';
+
+                        oralMediaRecorder.ondataavailable = (ev) => {
+                            if (ev.data && ev.data.size > 0) oralAudioChunks.push(ev.data);
+                        };
+
+                        oralMediaRecorder.onstop = () => {
+                            stream.getTracks().forEach(t => t.stop());
+                            oralRecordedBlob = new Blob(oralAudioChunks, { type: oralRecordedMimeType || 'audio/webm' });
+                            const url = URL.createObjectURL(oralRecordedBlob);
+                            const preview = document.getElementById('oralAudioPreview');
+                            preview.src = url;
+                            preview.style.display = 'block';
+
+                            const statusEl = document.getElementById('oralRecordStatus');
+                            statusEl.textContent = '✅ تم تسجيل صوتك بنجاح — استمع للمراجعة ثم اضغط إرسال';
+                            statusEl.style.color = '#059669';
+                            btnRec.disabled = true;
+                            btnStop.disabled = true;
+                            btnReset.style.display = 'inline-flex';
+                            document.getElementById('oralTimerDisplay').classList.remove('warning');
+                            updateOralSubmitButtonState();
+                        };
+
+                        oralMediaRecorder.start();
+                        oralRemainingSeconds = MAX_ORAL_SECONDS;
+                        const timerEl = document.getElementById('oralTimerDisplay');
+                        const statusEl = document.getElementById('oralRecordStatus');
+                        timerEl.textContent = formatOralSeconds(oralRemainingSeconds);
+                        statusEl.textContent = '🔴 جارٍ التسجيل الآن... تحدّث بوضوح وبصوت مسموع';
+                        statusEl.style.color = '#DC2626';
+
+                        btnRec.disabled = true;
+                        btnStop.disabled = false;
+                        btnReset.style.display = 'none';
+                        btnSubmit.disabled = true;
+
+                        oralTimerInterval = setInterval(() => {
+                            oralRemainingSeconds--;
+                            timerEl.textContent = formatOralSeconds(oralRemainingSeconds);
+                            if (oralRemainingSeconds <= 10) timerEl.classList.add('warning');
+                            if (oralRemainingSeconds <= 0) stopOralRecording();
+                        }, 1000);
+                    } catch (_err) {
+                        notify('تعذر الوصول إلى الميكروفون؛ يرجى السماح للمتصفح باستخدام الميكروفون');
+                    }
+                });
+            }
+
+            if (btnStop) btnStop.addEventListener('click', stopOralRecording);
+            if (btnReset) btnReset.addEventListener('click', resetOralRecorderUI);
+            if (btnSubmit) btnSubmit.addEventListener('click', submitOralExamRecording);
+        });
+
+        function stopOralRecording() {
+            if (oralTimerInterval) {
+                clearInterval(oralTimerInterval);
+                oralTimerInterval = null;
+            }
+            if (oralMediaRecorder && oralMediaRecorder.state !== 'inactive') {
+                oralMediaRecorder.stop();
+            }
+        }
+
+        function blobToBase64Oral(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(String(reader.result).split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function submitOralExamRecording() {
+            if (!oralRecordedBlob || !activeOralStudent) return;
+
+            const btnSubmit = document.getElementById('btnOralSubmit');
+            const btnReset = document.getElementById('btnOralReset');
+            const statusBanner = document.getElementById('oralStatusBanner');
+
+            btnSubmit.disabled = true;
+            btnReset.disabled = true;
+            statusBanner.className = 'oral-status-banner loading';
+            statusBanner.style.display = 'block';
+            statusBanner.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-left:8px;"></i> جارٍ رفع التسجيل الصوتي إلى Google Drive وتوثيق بياناتك... لا تغلق الصفحة.';
+
+            try {
+                const base64Audio = await blobToBase64Oral(oralRecordedBlob);
+                const payload = {
+                    studentName: activeOralStudent.name,
+                    studentId: activeOralStudent.university_id,
+                    groupName: activeOralStudent.group_name || 'غير محدد',
+                    questionNum: activeOralStudent.questionNum,
+                    audioData: base64Audio,
+                    mimeType: oralRecordedBlob.type || oralRecordedMimeType || 'audio/webm'
+                };
+
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    // تسجيل النتيجة/المشاركة في Supabase أيضاً إذا كان هناك اختبار نشط مرتبط
+                    if (activeOralStudent.exam_id) {
+                        try {
+                            await supabaseClient.from('exam_results').insert({
+                                exam_id: String(activeOralStudent.exam_id),
+                                student_name: activeOralStudent.name,
+                                student_email: activeOralStudent.email || null,
+                                university_id: activeOralStudent.university_id,
+                                score: 0,
+                                total_points: 10,
+                                percentage: 0,
+                                violations: oralViolationsCount,
+                                duration_seconds: MAX_ORAL_SECONDS - oralRemainingSeconds,
+                                answers: { oral_question: activeOralStudent.questionNum, drive_url: result.fileUrl || '' }
+                            });
+                        } catch (_e) {}
+                    }
+
+                    statusBanner.className = 'oral-status-banner success';
+                    statusBanner.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-left:6px;"></i> ${esc(result.message)} — تم حفظ التسجيل باسم: <strong>${esc(activeOralStudent.name)} (${esc(activeOralStudent.university_id)})</strong>`;
+                    document.getElementById('btnOralRecord').disabled = true;
+                    document.getElementById('oralPledgeCheck').disabled = true;
+                    btnReset.style.display = 'none';
+                    notify('تم رفع التسجيل الصوتي وحفظه في Google Drive بنجاح');
+                } else {
+                    throw new Error(result.message || 'تعذر الحفظ في الخادم');
+                }
+            } catch (err) {
+                statusBanner.className = 'oral-status-banner error';
+                statusBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="margin-left:6px;"></i> خطأ أثناء الرفع: ${esc(err.message)} — تأكد من الاتصال بالإنترنت وأعد المحاولة.`;
+                btnSubmit.disabled = false;
+                btnReset.disabled = false;
+            }
+        }
+
+        async function startOralExamSession() {
+            const studentName = document.getElementById('studentFullName').value.trim();
+            const universityId = document.getElementById('studentUniversityId').value.trim();
+            const studentEmail = document.getElementById('studentQuickEmail').value.trim();
+            const groupName = document.getElementById('studentGroupSelect').value;
+            const code = document.getElementById('examCode').value.trim();
+            const btn = document.getElementById('startExamBtn');
+
+            if (!studentName || !universityId || !groupName) {
+                notify('يرجى إدخال اسم الطالب والرقم الجامعي واختيار المجموعة');
+                return;
+            }
+            if (studentEmail && !isValidOptionalEmail(studentEmail)) {
+                notify('صيغة الإيميل غير صحيحة، صحّحها أو اتركه فارغًا');
+                return;
+            }
+
+            const rec = {
+                name: studentName,
+                university_id: universityId,
+                email: studentEmail,
+                group_name: groupName,
+                exam_code: code || 'ORAL-2026',
+                entered_at: new Date().toLocaleTimeString('ar-EG')
+            };
+
+            if (code) {
+                if (btn) btn.disabled = true;
+                try {
+                    const { data, error } = await supabaseClient.from('exams').select('*').eq('exam_code', code).maybeSingle();
+                    if (!error && data) {
+                        if (data.is_active === false || data.status === 'inactive' || data.status === 'closed') {
+                            notify('الاختبار (' + (data.title || code) + ') غير متاح حالياً');
+                            if (btn) btn.disabled = false;
+                            return;
+                        }
+                        rec.exam_id = data.id;
+                        rec.exam_title = data.title || ('اختبار شفوي ' + code);
+                    } else if (!error && !data) {
+                        notify('كود الاختبار غير صحيح، تأكد منه أو اتركه فارغًا للدخول المباشر');
+                        if (btn) btn.disabled = false;
+                        return;
+                    }
+                } catch (_e) {}
+                if (btn) btn.disabled = false;
+            }
+
+            sessionStorage.setItem('taqyeem_student_session', JSON.stringify(rec));
+            currentUserRole = 'student';
+            updateAuthUI(null, 'student');
+            launchOralWorkspace(rec);
+            notify('مرحباً ' + studentName + '، تم تجهيز سؤالك الشفوي بنجاح');
+        }
+
+        function renderStandaloneSubpage(pageKey) {
+            const subpage = document.getElementById('standaloneSubpage');
+            const titleEl = document.getElementById('subpageTopTitle');
+            const iconEl = document.getElementById('subpageTopIcon');
+            const bodyEl = document.getElementById('subpageBodyContainer');
+            if (!subpage || !bodyEl) return;
+
+            const bank = getOralQuestionsBank();
+            const bankListHtml = Object.keys(bank).map(k => `<li><strong>سؤال رقم (${k}):</strong> ${esc(bank[k])}</li>`).join('');
+
+            const pagesMap = {
+                'user-management': {
+                    title: 'إدارة المستخدمين وتصنيف الفئات',
+                    icon: 'fa-solid fa-users-gear',
+                    html: `
+                        <div class="spp-hero">
+                            <div class="spp-avatar"><i class="fa-solid fa-users-gear"></i></div>
+                            <div>
+                                <h1>إدارة المستخدمين وتصنيف الصلاحيات</h1>
+                                <p class="spp-role">بوابات دخول مستقلة لمدير النظام، عضو هيئة التدريس، والطالب</p>
+                            </div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="portal-card" onclick="openAuthModal('admin')">
+                                <div>
+                                    <div class="icon-wrapper"><i class="fa-solid fa-user-shield"></i></div>
+                                    <h4>مدير النظام (الإدارة والمراقبة)</h4>
+                                    <p>الدخول من خلال الإدارة والمراقبة مع تخصيص كل الصلاحيات وإدارة المستخدمين وسجلات النزاهة.</p>
+                                </div>
+                                <div class="card-footer-btn">
+                                    <span>دخول مدير النظام</span>
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                </div>
+                            </div>
+                            <div class="portal-card" onclick="openAuthModal('faculty')">
+                                <div>
+                                    <div class="icon-wrapper"><i class="fa-solid fa-chalkboard-user"></i></div>
+                                    <h4>عضو هيئة تدريس</h4>
+                                    <p>تعديل بنك الأسئلة الشفوية الـ 10، جدولة الاختبارات، واستعراض التحليلات الإحصائية.</p>
+                                </div>
+                                <div class="card-footer-btn">
+                                    <span>دخول عضو هيئة تدريس</span>
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                </div>
+                            </div>
+                            <div class="portal-card" onclick="openAuthModal('student')">
+                                <div>
+                                    <div class="icon-wrapper"><i class="fa-solid fa-user-graduate"></i></div>
+                                    <h4>طالب</h4>
+                                    <p>دخول الطالب بالاسم والرقم الجامعي (الإيميل الجامعي اختياري) لأداء الاختبار الشفوي الصوتي.</p>
+                                </div>
+                                <div class="card-footer-btn">
+                                    <span>دخول الطالب للاختبار</span>
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                'activities': {
+                    title: 'ملخص أبرز نشاطات شفوى',
+                    icon: 'fa-solid fa-layer-group',
+                    html: `
+                        <div class="spp-card">
+                            <h2><i class="fa-solid fa-sparkles"></i> الأنشطة والخدمات الرئيسة في شفوى</h2>
+                            <ul class="spp-list">
+                                <li><strong>عقد الاختبارات الشفوية الآمنة:</strong> تسجيل صوتي مباشر من المتصفح بحد أقصى 60 ثانية مع إيقاف آلي.</li>
+                                <li><strong>التوزيع الذكي للأسئلة (0–9):</strong> ربط سؤال كل طالب بخانة الآحاد في رقمه الجامعي تلقائياً.</li>
+                                <li><strong>التخزين السحابي في Google Drive:</strong> حفظ الملفات الصوتية بأسماء الطلاب وأرقامهم الجامعية وتوثيقها في Google Sheets.</li>
+                                <li><strong>الأمان وسجل النزاهة:</strong> رصد آلي لمحاولات مغادرة نافذة الاختبار أثناء التسجيل.</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                'question-bank': {
+                    title: 'بنك الأسئلة الشفوية التفاعلية (0 إلى 9)',
+                    icon: 'fa-solid fa-database',
+                    html: `
+                        <div class="spp-card">
+                            <h2><i class="fa-solid fa-database"></i> نماذج الأسئلة الشفوية العشرة الموزعة حسب الرقم الجامعي</h2>
+                            <ul class="spp-list">${bankListHtml}</ul>
+                            <div style="margin-top: 1rem;">
+                                <button type="button" class="role-mini-btn" onclick="openAuthModal('faculty')">تسجيل الدخول كعضو هيئة تدريس لتعديل الأسئلة</button>
+                            </div>
+                        </div>
+                    `
+                },
+                'workflow': {
+                    title: 'الأدوات والخدمات وفق تسلسل سير العمل',
+                    icon: 'fa-solid fa-diagram-project',
+                    html: `
+                        <div class="spp-card">
+                            <h2><i class="fa-solid fa-diagram-project"></i> مراحل سير العمل في منظومة شفوى</h2>
+                            <ul class="spp-list">
+                                <li><strong>1. إعداد بنك الأسئلة الشفوية (0–9):</strong> صياغة 10 أسئلة متكافئة تقيس الفهم والتطبيق.</li>
+                                <li><strong>2. التسجيل الصوتي المؤقت (60 ثانية):</strong> تسجيل إجابة الطالب مباشرة من الهاتف أو الحاسوب.</li>
+                                <li><strong>3. الحفظ في Google Drive & Sheets:</strong> أرشفة تلقائية باسم الطالب ورقم جلوسه.</li>
+                                <li><strong>4. التقييم السريع بمعيار رباعي:</strong> الاستماع المباشر من الكشف ورصد الدرجة من 10.</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                'quick-entry': {
+                    title: 'دخول الطالب للاختبار الشفوي الآمن',
+                    icon: 'fa-solid fa-microphone',
+                    html: `
+                        <div class="spp-card" style="max-width: 580px; margin: 0 auto;">
+                            <h2><i class="fa-solid fa-user-graduate"></i> بوابة دخول الطالب للاختبار الشفوي</h2>
+                            <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;">أدخل بياناتك للانتقال مباشرة إلى واجهة التسجيل الصوتي في الصفحة الرئيسة.</p>
+                            <div style="margin-top: 1rem;">
+                                <a href="?page=home" onclick="goHomePage(event)" class="btn-start" style="text-decoration: none;">
+                                    <i class="fa-solid fa-microphone"></i>
+                                    <span>الانتقال إلى مسجل الاختبار الشفوي بالصفحة الرئيسة</span>
+                                </a>
+                            </div>
+                        </div>
+                    `
+                },
+                'security': {
+                    title: 'الأمان وسجل النزاهة والدعم الفني',
+                    icon: 'fa-solid fa-shield-halved',
+                    html: `
+                        <div class="spp-card">
+                            <h2><i class="fa-solid fa-shield-halved"></i> منظومة الأمان والنزاهة الأكاديمية</h2>
+                            <ul class="spp-list">
+                                <li>توثيق آلي لمحاولات مغادرة نافذة الاختبار أو تبديل التبويبات أثناء التسجيل.</li>
+                                <li>إقرار إلزامي بالأمانة العلمية وعدم القراءة الحرفية قبل تفعيل زر الرفع.</li>
+                                <li>ربط مشفر مع Google Drive و Google Sheets و Supabase RLS.</li>
+                            </ul>
+                        </div>
+                    `
+                }
+            };
+
+            const fallbackPage = {
+                title: 'تفاصيل الأداة — شفوى',
+                icon: 'fa-solid fa-toolbox',
+                html: `
+                    <div class="spp-card">
+                        <h2><i class="fa-solid fa-toolbox"></i> بوابة الأدوات والخدمات الأكاديمية</h2>
+                        <ul class="spp-list">
+                            <li>هذه الصفحة مخصصة لإدارة وتشغيل أدوات منظومة شفوى الإلكترونية.</li>
+                            <li>يمكنك تسجيل الدخول بحسب فئتك (مدير النظام أو عضو هيئة تدريس) أو العودة إلى الصفحة الرئيسة في أي وقت.</li>
+                        </ul>
+                        <div style="margin-top: 1rem; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" class="role-mini-btn" onclick="openAuthModal('admin')">دخول مدير النظام</button>
+                            <button type="button" class="role-mini-btn secondary" onclick="openAuthModal('faculty')">دخول عضو هيئة تدريس</button>
+                        </div>
+                    </div>
+                `
+            };
+
+            const selected = pagesMap[pageKey] || fallbackPage;
+            titleEl.textContent = selected.title;
+            iconEl.className = selected.icon;
+            bodyEl.innerHTML = selected.html;
+
+            document.body.classList.remove('profile-view-active');
+            document.getElementById('standaloneProfilePage')?.classList.remove('active');
+            document.body.classList.add('subpage-view-active');
+            subpage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function fetchAndStoreUserRole(userId, preferredRole = null) {
+            if (!userId) {
+                currentUserRole = null;
+                sessionStorage.removeItem('taqyeem_user_role');
+                sessionStorage.removeItem('taqyeem_user_roles');
+                return null;
+            }
+
+            try {
+                const { data: roleRows, error } = await supabaseClient
+                    .from('user_roles')
+                    .select('role')
+                    .eq('user_id', userId);
+
+                if (!error && Array.isArray(roleRows) && roleRows.length > 0) {
+                    const assignedRoles = roleRows.map(r => r.role);
+                    const savedRole = preferredRole || sessionStorage.getItem('taqyeem_user_role');
+                    const resolvedRole = assignedRoles.includes(savedRole) ? savedRole : assignedRoles[0];
+                    currentUserRole = resolvedRole;
+                    sessionStorage.setItem('taqyeem_user_role', resolvedRole);
+                    sessionStorage.setItem('taqyeem_user_roles', JSON.stringify(assignedRoles));
+                    return resolvedRole;
+                }
+            } catch (_e) {}
+
+            const fallbackRole = preferredRole || sessionStorage.getItem('taqyeem_user_role') || null;
+            currentUserRole = fallbackRole;
+            return fallbackRole;
+        }
+
+        function updateAuthUI(session, roleOverride = undefined) {
+            const labelEl = document.getElementById('authBtnLabel');
+            const iconEl = document.getElementById('authBtnIcon');
+            currentSessionUser = session?.user || null;
+
+            if (roleOverride !== undefined) {
+                currentUserRole = roleOverride;
+            } else if (!currentSessionUser) {
+                currentUserRole = null;
+            } else if (!currentUserRole) {
+                currentUserRole = sessionStorage.getItem('taqyeem_user_role') || null;
+            }
+
+            const studentSessionRaw = sessionStorage.getItem('taqyeem_student_session');
+            if (currentSessionUser && currentSessionUser.email) {
+                const username = currentSessionUser.email.split('@')[0];
+                const roleText = currentUserRole ? (ROLE_LABELS[currentUserRole] || currentUserRole) : '';
+                labelEl.textContent = roleText
+                    ? `${username} — ${roleText} (خروج)`
+                    : `${username} (خروج)`;
+                iconEl.className = 'fa-solid fa-right-from-bracket';
+            } else if (studentSessionRaw) {
+                try {
+                    const st = JSON.parse(studentSessionRaw);
+                    labelEl.textContent = `${st.name} — طالب (خروج)`;
+                    iconEl.className = 'fa-solid fa-right-from-bracket';
+                } catch (_e) {
+                    labelEl.textContent = 'تسجيل الدخول';
+                    iconEl.className = 'fa-solid fa-right-to-bracket';
+                }
+            } else {
+                labelEl.textContent = 'تسجيل الدخول';
+                iconEl.className = 'fa-solid fa-right-to-bracket';
+            }
+        }
+
+        async function checkConnection() {
+            const statusEl = document.getElementById('dbStatusBadge');
+            try {
+                const { data: { session }, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                if (statusEl) {
+                    statusEl.innerHTML = '<i class="fa-solid fa-circle" style="font-size: 0.6rem; color: #10B981; margin-left: 6px;"></i>متصل بالخادم السحابي الآمن (Supabase + Google Drive)';
+                }
+                if (session?.user?.id) {
+                    await fetchAndStoreUserRole(session.user.id);
+                    updateAuthUI(session, currentUserRole);
+                    if (currentUserRole) {
+                        renderRoleDashboard(currentUserRole, false);
+                    }
+                } else {
+                    const studentSessionRaw = sessionStorage.getItem('taqyeem_student_session');
+                    updateAuthUI(null, studentSessionRaw ? 'student' : null);
+                    if (studentSessionRaw) {
+                        renderRoleDashboard('student', false);
+                    }
+                }
+            } catch (_err) {
+                if (statusEl) {
+                    statusEl.innerHTML = '<i class="fa-solid fa-circle" style="font-size: 0.6rem; color: #F59E0B; margin-left: 6px;"></i>تعذر الاتصال بالخادم السحابي';
+                }
+            }
+        }
+
+        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+            if (session?.user?.id) {
+                await fetchAndStoreUserRole(session.user.id);
+                updateAuthUI(session, currentUserRole);
+                if (currentUserRole) {
+                    renderRoleDashboard(currentUserRole, false);
+                }
+            } else if (!sessionStorage.getItem('taqyeem_student_session')) {
+                currentUserRole = null;
+                sessionStorage.removeItem('taqyeem_user_role');
+                sessionStorage.removeItem('taqyeem_user_roles');
+                updateAuthUI(null, null);
+                renderRoleDashboard(null, false);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('taqyeem_theme') || 'light';
+            applyTheme(savedTheme);
+
+            const params = new URLSearchParams(window.location.search);
+            const pageParam = params.get('page');
+
+            if (pageParam === 'akram-fathy-mostafa' || window.location.hash === '#akram-fathy-mostafa') {
+                openStandaloneProfilePage();
+            } else if (pageParam && pageParam !== 'home') {
+                renderStandaloneSubpage(pageParam);
+            }
+
+            checkConnection();
+        });
+
+        function notify(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3800);
+        }
+
+        async function handleAuthButtonClick() {
+            if (currentSessionUser) {
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) {
+                    notify('تعذر تسجيل الخروج: ' + error.message);
+                } else {
+                    currentUserRole = null;
+                    sessionStorage.removeItem('taqyeem_user_role');
+                    sessionStorage.removeItem('taqyeem_user_roles');
+                    sessionStorage.removeItem('taqyeem_student_session');
+                    closeOralWorkspace();
+                    updateAuthUI(null, null);
+                    renderRoleDashboard(null, false);
+                    notify('تم تسجيل الخروج بنجاح');
+                }
+            } else if (sessionStorage.getItem('taqyeem_student_session')) {
+                sessionStorage.removeItem('taqyeem_student_session');
+                currentUserRole = null;
+                closeOralWorkspace();
+                updateAuthUI(null, null);
+                renderRoleDashboard(null, false);
+                notify('تم إنهاء جلسة الطالب بنجاح');
+            } else {
+                openAuthModal('admin');
+            }
+        }
+
+        function switchAuthModalRole(role) {
+            const select = document.getElementById('portalRole');
+            const title = document.getElementById('modalTitle');
+            const staffForm = document.getElementById('staffLoginForm');
+            const studentForm = document.getElementById('studentModalLoginForm');
+            const bannerText = document.getElementById('staffRoleBannerText');
+
+            if (select) select.value = role;
+
+            const titles = {
+                admin: 'تسجيل الدخول — مدير النظام (الإدارة والمراقبة)',
+                faculty: 'تسجيل الدخول — عضو هيئة التدريس',
+                student: 'دخول الطالب — الاختبار الشفوي الإلكتروني'
+            };
+            if (title) title.textContent = titles[role] || titles.admin;
+
+            if (role === 'student') {
+                if (staffForm) staffForm.style.display = 'none';
+                if (studentForm) studentForm.style.display = 'block';
+            } else {
+                if (staffForm) staffForm.style.display = 'block';
+                if (studentForm) studentForm.style.display = 'none';
+                if (bannerText) {
+                    bannerText.textContent = role === 'admin'
+                        ? 'دخول مدير النظام من خلال الإدارة والمراقبة — صلاحيات كاملة لتخصيص أدوار وصلاحيات المنصة.'
+                        : 'دخول عضو هيئة التدريس — إدارة الأسئلة الشفوية وجدولة الاختبارات وتحليل النتائج.';
+                }
+            }
+        }
+
+        function openAuthModal(role) {
+            const targetRole = (role && role !== 'login') ? role : 'admin';
+            switchAuthModalRole(targetRole);
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('userEmail').value.trim();
+            const password = document.getElementById('userPassword').value;
+            const selectedRole = document.getElementById('portalRole').value;
+            const btn = document.getElementById('loginSubmitBtn');
+
+            if (!email || !password) {
+                notify('يرجى إدخال البريد الإلكتروني وكلمة المرور');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>جاري التحقق...</span><i class="fa-solid fa-spinner fa-spin"></i>';
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    notify('تعذر الدخول: ' + error.message);
+                    return;
+                }
+
+                const userId = data.user?.id;
+                const { data: roleRows, error: roleError } = await supabaseClient
+                    .from('user_roles')
+                    .select('role')
+                    .eq('user_id', userId);
+
+                let assignedRoles = !roleError && Array.isArray(roleRows)
+                    ? roleRows.map(r => r.role)
+                    : [];
+
+                if (roleError || assignedRoles.length === 0) {
+                    await supabaseClient.auth.signOut();
+                    notify('هذا الحساب لا يملك دورًا معتمدًا في المنصة، تواصل مع مدير النظام');
+                    return;
+                }
+                const resolvedRole = assignedRoles.includes(selectedRole) ? selectedRole : assignedRoles[0];
+
+                sessionStorage.removeItem('taqyeem_student_session');
+                sessionStorage.setItem('taqyeem_user_role', resolvedRole);
+                sessionStorage.setItem('taqyeem_user_roles', JSON.stringify(assignedRoles));
+                currentUserRole = resolvedRole;
+
+                updateAuthUI(data.session, resolvedRole);
+                closeAuthModal();
+                goHomePage();
+                renderRoleDashboard(resolvedRole, true);
+                notify('تم تسجيل الدخول بنجاح بصفة: ' + (ROLE_LABELS[resolvedRole] || resolvedRole));
+            } catch (_e) {
+                notify('حدث خطأ أثناء الاتصال بالخادم');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>تأكيد الدخول الآمن</span><i class="fa-solid fa-shield-halved"></i>';
+            }
+        }
+
+        function handleStudentModalLogin() {
+            const studentName = document.getElementById('modalStudentName').value.trim();
+            const studentEmail = document.getElementById('modalStudentEmail').value.trim();
+            const universityId = document.getElementById('modalStudentUniId').value.trim();
+            const groupName = document.getElementById('modalStudentGroup').value;
+
+            if (!studentName || !universityId || !groupName) {
+                notify('يرجى إدخال اسم الطالب والرقم الجامعي واختيار المجموعة');
+                return;
+            }
+            if (studentEmail && !isValidOptionalEmail(studentEmail)) {
+                notify('صيغة الإيميل غير صحيحة، صحّحها أو اتركه فارغًا');
+                return;
+            }
+
+            const rec = {
+                name: studentName,
+                university_id: universityId,
+                email: studentEmail,
+                group_name: groupName,
+                exam_code: 'ORAL-2026',
+                entered_at: new Date().toLocaleTimeString('ar-EG')
+            };
+
+            sessionStorage.setItem('taqyeem_student_session', JSON.stringify(rec));
+            currentUserRole = 'student';
+            updateAuthUI(null, 'student');
+            closeAuthModal();
+            goHomePage();
+            launchOralWorkspace(rec);
+            notify('تم فتح الاختبار الشفوي للطالب: ' + studentName);
+        }
+
+        const ROLE_DASHBOARD_CONFIG = {
+            admin: {
+                title: 'لوحة مدير النظام — الإدارة والمراقبة الكاملة',
+                subtitle: 'تخصيص كافة الصلاحيات، إدارة المستخدمين والأدوار، ومراقبة سجلات الأمان والنزاهة',
+                icon: 'fa-solid fa-user-shield',
+                kpis: [
+                    { label: 'مستوى الصلاحية', value: 'مدير نظام شامل' },
+                    { label: 'التخزين الصوتي', value: 'Google Drive API' },
+                    { label: 'بروتوكول الحماية', value: 'Supabase RLS' }
+                ]
+            },
+            faculty: {
+                title: 'لوحة عضو هيئة تدريس — إدارة الاختبار الشفوي',
+                subtitle: 'تعديل بنك الأسئلة الشفوية الـ 10، إدارة الاختبارات، ومتابعة النتائج',
+                icon: 'fa-solid fa-chalkboard-user',
+                kpis: [
+                    { label: 'بنك الأسئلة الشفوية', value: '10 نماذج (0–9)' },
+                    { label: 'سقف التسجيل الصوتي', value: '60 ثانية' },
+                    { label: 'أرشفة التسجيلات', value: 'Google Drive & Sheets' }
+                ]
+            },
+            student: {
+                title: 'بوابة الطالب — الاختبار الشفوي الإلكتروني الآمن',
+                subtitle: 'تسجيل صوتي مباشر بعدّاد 60 ثانية وتوثيق تلقائي في Google Drive',
+                icon: 'fa-solid fa-user-graduate',
+                kpis: [
+                    { label: 'وضع الاختبار', value: 'شفوي صوتي مباشر' },
+                    { label: 'الزمن المحدد', value: '60 ثانية' },
+                    { label: 'حالة الحفظ', value: 'مرتبط بـ Google Drive' }
+                ]
+            }
+        };
+
+        function getAssignedRolesList() {
+            try {
+                const parsed = JSON.parse(sessionStorage.getItem('taqyeem_user_roles') || '[]');
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            } catch (_e) {}
+            return currentUserRole ? [currentUserRole] : [];
+        }
+
+        function renderRoleSwitcher(activeRole) {
+            const switcher = document.getElementById('roleSwitcher');
+            const roles = getAssignedRolesList();
+            if (!switcher) return;
+
+            if (roles.length <= 1) {
+                switcher.innerHTML = '';
+                return;
+            }
+
+            switcher.innerHTML = roles.map(r => {
+                const isActive = r === activeRole;
+                return `<button type="button" class="role-switch-btn ${isActive ? 'active' : ''}" onclick="renderRoleDashboard(${jsArg(r)}, true)">${esc(ROLE_LABELS[r] || r)}</button>`;
+            }).join('');
+        }
+
+        function getSavedUserPermissionsMap() {
+            try {
+                return JSON.parse(localStorage.getItem('taqyeem_custom_user_permissions') || '{}');
+            } catch (_e) {
+                return {};
+            }
+        }
+
+        function saveUserPermissionsMap(map) {
+            localStorage.setItem('taqyeem_custom_user_permissions', JSON.stringify(map));
+        }
+
+        function renderAdminPermissionsCheckboxes(selectedPerms = null) {
+            const defaultsByRole = {
+                admin: ALL_SYSTEM_PERMISSIONS.map(p => p.key),
+                faculty: ['manage_question_bank', 'schedule_exams', 'monitor_integrity', 'view_analytics'],
+                student: ['take_exams']
+            };
+            const roleVal = document.getElementById('adminTargetRole')?.value || 'admin';
+            const activeList = Array.isArray(selectedPerms) ? selectedPerms : (defaultsByRole[roleVal] || []);
+
+            return ALL_SYSTEM_PERMISSIONS.map(perm => `
+                <label>
+                    <input type="checkbox" name="adminPermItem" value="${perm.key}" ${activeList.includes(perm.key) ? 'checked' : ''}>
+                    <span>${perm.label}</span>
+                </label>
+            `).join('');
+        }
+
+        function onAdminRoleSelectChange() {
+            const box = document.getElementById('adminPermsChecklist');
+            if (box) {
+                box.innerHTML = renderAdminPermissionsCheckboxes();
+            }
+        }
+
+        async function loadAdminRolesOverview() {
+            const listEl = document.getElementById('adminRolesList');
+            if (!listEl) return;
+            listEl.innerHTML = '<li><span>جاري قراءة أدوار وصلاحيات المستخدمين من user_roles...</span><i class="fa-solid fa-spinner fa-spin"></i></li>';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('user_roles')
+                    .select('*')
+                    .limit(500);
+
+                if (error) {
+                    listEl.innerHTML = `<li><span>تعذر قراءة user_roles: ${esc(error.message)}</span></li>`;
+                    return;
+                }
+                if (!data || data.length === 0) {
+                    listEl.innerHTML = '<li><span>لا توجد سجلات معروضة في user_roles</span></li>';
+                    return;
+                }
+
+                const permsMap = getSavedUserPermissionsMap();
+
+                listEl.innerHTML = data.map(row => {
+                    const roleId = row.id !== undefined && row.id !== null ? String(row.id) : '';
+                    const fullId = String(row.user_id || '');
+                    const shortId = fullId.length > 10 ? fullId.slice(0, 8) + '...' : fullId;
+                    const rawRole = String(row.role || '');
+                    const label = ROLE_LABELS[rawRole] || rawRole;
+                    const userPermsCount = Array.isArray(permsMap[fullId]) ? permsMap[fullId].length : (rawRole === 'admin' ? ALL_SYSTEM_PERMISSIONS.length : 4);
+                    return `<li>
+                        <span>مستخدم: <code>${esc(shortId)}</code> — <strong>${esc(label)}</strong> <small style="color:var(--petrol-light);">(${userPermsCount} صلاحيات)</small></span>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button type="button" class="role-mini-btn secondary" onclick="selectUserIdForRoleEdit(${jsArg(fullId)}, ${jsArg(rawRole)})">تخصيص الصلاحيات</button>
+                            <button type="button" class="role-mini-btn secondary" style="color: #DC2626;" onclick="deleteUserRoleRecord(${jsArg(roleId)}, ${jsArg(fullId)}, ${jsArg(rawRole)})"><i class="fa-solid fa-trash"></i> حذف</button>
+                        </div>
+                    </li>`;
+                }).join('');
+            } catch (_err) {
+                listEl.innerHTML = '<li><span>تعذر الاتصال بجدول user_roles</span></li>';
+            }
+        }
+
+        function selectUserIdForRoleEdit(userId, currentRole) {
+            const userIdInput = document.getElementById('adminTargetUserId');
+            const roleSelect = document.getElementById('adminTargetRole');
+            const permsBox = document.getElementById('adminPermsChecklist');
+            if (userIdInput && userId) userIdInput.value = userId;
+            if (roleSelect && currentRole) roleSelect.value = currentRole;
+            const permsMap = getSavedUserPermissionsMap();
+            if (permsBox) {
+                permsBox.innerHTML = renderAdminPermissionsCheckboxes(permsMap[userId] || null);
+            }
+            userIdInput?.focus();
+            notify('تم تحميل بيانات المستخدم لتخصيص دوره وصلاحياته');
+        }
+
+        async function assignOrUpdateUserRole() {
+            const userIdInput = document.getElementById('adminTargetUserId');
+            const roleSelect = document.getElementById('adminTargetRole');
+            const submitBtn = document.getElementById('adminAssignRoleBtn');
+
+            const targetUserId = (userIdInput?.value || '').trim();
+            const targetRole = roleSelect?.value || 'admin';
+            const checkedPerms = Array.from(document.querySelectorAll('input[name="adminPermItem"]:checked')).map(el => el.value);
+
+            if (!targetUserId || targetUserId.length < 4) {
+                notify('يرجى إدخال معرف المستخدم الصحيح');
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span>جاري الحفظ...</span><i class="fa-solid fa-spinner fa-spin"></i>';
+            }
+
+            try {
+                const permsMap = getSavedUserPermissionsMap();
+                permsMap[targetUserId] = checkedPerms;
+                saveUserPermissionsMap(permsMap);
+
+                const { data: existingRows, error: selectError } = await supabaseClient
+                    .from('user_roles')
+                    .select('id, role')
+                    .eq('user_id', targetUserId);
+
+                if (selectError) {
+                    notify('تم حفظ الصلاحيات محليًا، وتعذر التحقق من user_roles: ' + selectError.message);
+                    return;
+                }
+
+                if (Array.isArray(existingRows) && existingRows.length > 0) {
+                    const primaryRow = existingRows[0];
+                    const query = primaryRow.id !== undefined
+                        ? supabaseClient.from('user_roles').update({ role: targetRole }).eq('id', primaryRow.id)
+                        : supabaseClient.from('user_roles').update({ role: targetRole }).eq('user_id', targetUserId);
+
+                    const { error: updateError } = await query;
+                    if (updateError) {
+                        notify('تعذر تحديث دور المستخدم: ' + updateError.message);
+                        return;
+                    }
+                    notify('تم تحديث الدور وتخصيص (' + checkedPerms.length + ') صلاحيات بنجاح');
+                } else {
+                    const { error: insertError } = await supabaseClient
+                        .from('user_roles')
+                        .insert({ user_id: targetUserId, role: targetRole });
+
+                    if (insertError) {
+                        notify('تعذر تعيين دور جديد للمستخدم: ' + insertError.message);
+                        return;
+                    }
+                    notify('تم تعيين الدور (' + (ROLE_LABELS[targetRole] || targetRole) + ') وتخصيص (' + checkedPerms.length + ') صلاحيات');
+                }
+
+                if (userIdInput) userIdInput.value = '';
+                await loadAdminRolesOverview();
+            } catch (_err) {
+                notify('حدث خطأ أثناء حفظ الدور والصلاحيات');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span>حفظ الدور وتخصيص الصلاحيات</span><i class="fa-solid fa-check"></i>';
+                }
+            }
+        }
+
+        async function deleteUserRoleRecord(roleId, userId, roleName) {
+            const hasRoleId = roleId !== undefined && roleId !== null && String(roleId).trim() !== '' && String(roleId) !== 'undefined';
+            const hasUserId = userId !== undefined && userId !== null && String(userId).trim() !== '';
+
+            if (!hasRoleId && !hasUserId) {
+                notify('تعذر تحديد سجل الدور المراد حذفه');
+                return;
+            }
+
+            const roleLabel = ROLE_LABELS[roleName] || roleName || 'الدور';
+            if (!window.confirm('هل أنت متأكد من حذف (' + roleLabel + ') من جدول user_roles؟')) return;
+
+            try {
+                let query = supabaseClient.from('user_roles').delete();
+                if (hasRoleId) {
+                    query = query.eq('id', roleId);
+                } else {
+                    query = query.eq('user_id', userId);
+                    if (roleName) query = query.eq('role', roleName);
+                }
+
+                const { error } = await query;
+                if (error) {
+                    notify('تعذر حذف الدور: ' + error.message);
+                    return;
+                }
+
+                notify('تم حذف (' + roleLabel + ') بنجاح');
+                await loadAdminRolesOverview();
+            } catch (_err) {
+                notify('حدث خطأ أثناء محاولة حذف الدور');
+            }
+        }
+
+        function oralQuestionsEditorHTML() {
+            const bank = getOralQuestionsBank();
+            const rows = Object.keys(bank).map(k => `
+                <div class="settings-field" style="grid-column: 1 / -1;">
+                    <label for="oralQInput_${k}">سؤال المجموعة المنتهي رقمها بـ (${k})</label>
+                    <input type="text" id="oralQInput_${k}" value="${esc(bank[k])}">
+                </div>
+            `).join('');
+
+            return `
+                <div class="exam-settings-box" style="grid-column: 1 / -1;">
+                    <h4><i class="fa-solid fa-microphone-lines"></i> تخصيص بنك الأسئلة الشفوية العشرة (0 إلى 9)</h4>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي، وتُحفظ التسجيلات الصوتية مباشرة في مجلد Google Drive.
+                    </p>
+                    <div class="settings-grid">
+                        ${rows}
+                    </div>
+                    <div class="rpt-actions">
+                        <button type="button" class="role-mini-btn" onclick="saveEditedOralQuestions()">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>حفظ تعديلات الأسئلة الشفوية</span>
+                        </button>
+                        <button type="button" class="role-mini-btn secondary" onclick="resetDefaultOralQuestions()">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>استعادة الأسئلة الافتراضية</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveEditedOralQuestions() {
+            const updated = {};
+            for (let i = 0; i <= 9; i++) {
+                const key = String(i);
+                const val = document.getElementById('oralQInput_' + key)?.value.trim();
+                updated[key] = val || DEFAULT_ORAL_QUESTIONS[key];
+            }
+            saveOralQuestionsBank(updated);
+            notify('تم حفظ بنك الأسئلة الشفوية الـ 10 بنجاح');
+        }
+
+        function resetDefaultOralQuestions() {
+            if (!confirm('هل تريد استعادة نصوص الأسئلة الشفوية الافتراضية؟')) return;
+            localStorage.removeItem('taqyeem_oral_questions_bank');
+            for (let i = 0; i <= 9; i++) {
+                const key = String(i);
+                const el = document.getElementById('oralQInput_' + key);
+                if (el) el.value = DEFAULT_ORAL_QUESTIONS[key];
+            }
+            notify('تمت استعادة الأسئلة الشفوية الافتراضية');
+        }
+
+        async function loadFacultyExamsList() {
+            const listEl = document.getElementById('facultyExamsList');
+            if (!listEl) return;
+            listEl.innerHTML = '<li><span>جاري تحميل الاختبارات من جدول exams...</span><i class="fa-solid fa-spinner fa-spin"></i></li>';
+
+            try {
+                const { data, error } = await supabaseClient.from('exams').select('*');
+                if (error) {
+                    listEl.innerHTML = `<li><span>تعذر قراءة جدول exams: ${esc(error.message)}</span></li>`;
+                    return;
+                }
+                if (!data || data.length === 0) {
+                    listEl.innerHTML = '<li><span>لا توجد اختبارات مسجلة في جدول exams حاليًا</span></li>';
+                    return;
+                }
+
+                listEl.innerHTML = data.map(ex => {
+                    const examId = ex.id !== undefined && ex.id !== null ? String(ex.id) : '';
+                    const code = ex.exam_code || ex.code || '---';
+                    const title = ex.title || ex.name || ('اختبار ' + code);
+                    const active = !(ex.is_active === false || ex.status === 'inactive' || ex.status === 'closed');
+                    return `<li>
+                        <span><strong>${esc(title)}</strong> — كود: <code>${esc(code)}</code> (${active ? 'نشط' : 'مغلق'})</span>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button type="button" class="role-mini-btn secondary" style="color: #DC2626;" onclick="deleteExamRecord(${jsArg(examId)}, ${jsArg(code)}, ${jsArg(title)})"><i class="fa-solid fa-trash"></i> حذف</button>
+                        </div>
+                    </li>`;
+                }).join('');
+            } catch (_err) {
+                listEl.innerHTML = '<li><span>تعذر الاتصال بجدول exams</span></li>';
+            }
+        }
+
+        async function createNewExamRecord() {
+            const titleInput = document.getElementById('facultyNewExamTitle');
+            const codeInput = document.getElementById('facultyNewExamCode');
+            const activeSelect = document.getElementById('facultyNewExamActive');
+            const submitBtn = document.getElementById('facultyCreateExamBtn');
+
+            const title = (titleInput?.value || '').trim();
+            const examCode = (codeInput?.value || '').trim();
+            const isActive = (activeSelect?.value || 'true') === 'true';
+
+            if (!title || !examCode) {
+                notify('يرجى إدخال عنوان الاختبار وكود الاختبار');
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span>جاري الإضافة...</span><i class="fa-solid fa-spinner fa-spin"></i>';
+            }
+
+            try {
+                const payload = {
+                    title: title,
+                    exam_code: examCode,
+                    is_active: isActive,
+                    status: isActive ? 'active' : 'inactive'
+                };
+                if (currentSessionUser?.id) payload.created_by = currentSessionUser.id;
+
+                let { error } = await supabaseClient.from('exams').insert(payload);
+                if (error && (error.message || '').includes('created_by')) {
+                    delete payload.created_by;
+                    error = (await supabaseClient.from('exams').insert(payload)).error;
+                }
+                if (error && (error.message || '').includes('status')) {
+                    delete payload.status;
+                    error = (await supabaseClient.from('exams').insert(payload)).error;
+                }
+
+                if (error) {
+                    notify('تعذر إضافة الاختبار: ' + error.message);
+                    return;
+                }
+
+                if (titleInput) titleInput.value = '';
+                if (codeInput) codeInput.value = '';
+                notify('تم إضافة الاختبار (' + title + ') بالكود (' + examCode + ') بنجاح');
+                await loadFacultyExamsList();
+            } catch (_err) {
+                notify('حدث خطأ أثناء إضافة الاختبار');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span>إضافة الاختبار</span><i class="fa-solid fa-plus"></i>';
+                }
+            }
+        }
+
+        async function deleteExamRecord(examId, examCode, examTitle) {
+            const label = examTitle || examCode || 'هذا الاختبار';
+            const cleanId = (examId !== undefined && examId !== null && String(examId).trim() !== '' && String(examId) !== 'undefined')
+                ? String(examId).trim()
+                : '';
+            const cleanCode = (examCode !== undefined && examCode !== null && String(examCode).trim() !== '' && String(examCode) !== '---')
+                ? String(examCode).trim()
+                : '';
+
+            if (!cleanId && !cleanCode) {
+                notify('تعذر تحديد معرف الاختبار أو كوده للحذف');
+                return;
+            }
+
+            if (!window.confirm('هل أنت متأكد من حذف الاختبار (' + label + ')؟')) return;
+
+            try {
+                const targetFilter = cleanId
+                    ? { column: 'id', value: cleanId }
+                    : { column: 'exam_code', value: cleanCode };
+
+                const { data: deletedRows, error } = await supabaseClient
+                    .from('exams')
+                    .delete()
+                    .eq(targetFilter.column, targetFilter.value)
+                    .select();
+
+                if (error) {
+                    notify('تعذر حذف الاختبار: ' + error.message);
+                    return;
+                }
+
+                if (!deletedRows || deletedRows.length === 0) {
+                    notify('لم يتم حذف الاختبار من قاعدة البيانات');
+                    return;
+                }
+
+                notify('تم حذف الاختبار (' + label + ') بنجاح');
+                await loadFacultyExamsList();
+            } catch (_err) {
+                notify('حدث خطأ أثناء حذف الاختبار');
+            }
+        }
+
+        function renderRoleDashboard(role, scrollToPanel = false) {
+            const panel = document.getElementById('roleDashboardPanel');
+            if (!panel) return;
+
+            const studentSessionRaw = sessionStorage.getItem('taqyeem_student_session');
+            if ((!currentSessionUser && !studentSessionRaw) || !role) {
+                panel.classList.remove('active');
+                return;
+            }
+
+            currentUserRole = role;
+            sessionStorage.setItem('taqyeem_user_role', role);
+
+            const cfg = ROLE_DASHBOARD_CONFIG[role] || ROLE_DASHBOARD_CONFIG.admin;
+            const identityEmail = currentSessionUser?.email || (studentSessionRaw ? JSON.parse(studentSessionRaw).email : '');
+
+            document.getElementById('rolePanelBadge').innerHTML = `<i class="${cfg.icon}"></i>`;
+            document.getElementById('rolePanelTitle').textContent = cfg.title;
+            document.getElementById('rolePanelSubtitle').textContent = identityEmail ? `${cfg.subtitle} (${identityEmail})` : cfg.subtitle;
+            renderRoleSwitcher(role);
+
+            document.getElementById('roleKpis').innerHTML = cfg.kpis.map(k => `
+                <div class="role-kpi-card">
+                    <span>${k.label}</span>
+                    <strong>${k.value}</strong>
+                </div>
+            `).join('');
+
+            const workspaceEl = document.getElementById('roleWorkspace');
+
+            if (role === 'admin') {
+                workspaceEl.innerHTML = `
+                    <div class="role-box">
+                        <h4><i class="fa-solid fa-user-shield"></i> سجلات الأدوار والصلاحيات (user_roles)</h4>
+                        <ul class="role-list" id="adminRolesList"></ul>
+                        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="role-mini-btn" onclick="loadAdminRolesOverview()"><i class="fa-solid fa-rotate"></i> تحديث السجلات</button>
+                            <a href="?page=security" target="_blank" rel="noopener noreferrer" class="role-mini-btn secondary">شريط الأمان والحالة</a>
+                        </div>
+                    </div>
+                    <div class="role-box">
+                        <h4><i class="fa-solid fa-user-pen"></i> تخصيص كافة الصلاحيات وتعيين الأدوار</h4>
+                        <form class="role-inline-form" onsubmit="event.preventDefault(); assignOrUpdateUserRole();">
+                            <input type="text" id="adminTargetUserId" placeholder="معرف المستخدم (User ID)..." required>
+                            <select id="adminTargetRole" onchange="onAdminRoleSelectChange()" aria-label="الدور المطلوب تعيينه">
+                                <option value="admin">مدير النظام (الإدارة والمراقبة)</option>
+                                <option value="faculty">عضو هيئة تدريس</option>
+                                <option value="student">طالب</option>
+                            </select>
+                            <div class="perms-checklist" id="adminPermsChecklist">
+                                ${renderAdminPermissionsCheckboxes()}
+                            </div>
+                            <button type="submit" id="adminAssignRoleBtn" class="role-mini-btn" style="grid-column: 1 / -1; justify-content: center;">
+                                <span>حفظ الدور وتخصيص الصلاحيات</span>
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
+                        <ul class="role-list">
+                            <li><span>البريد المسجل حاليًا (مدير النظام)</span><code>${esc(identityEmail)}</code></li>
+                        </ul>
+                    </div>
+                `;
+                workspaceEl.insertAdjacentHTML('beforeend', oralQuestionsEditorHTML());
+                loadAdminRolesOverview();
+            } else if (role === 'faculty') {
+                workspaceEl.innerHTML = `
+                    <div class="role-box">
+                        <h4><i class="fa-solid fa-file-circle-check"></i> الاختبارات المسجلة في النظام (exams)</h4>
+                        <ul class="role-list" id="facultyExamsList"></ul>
+                        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="role-mini-btn" onclick="loadFacultyExamsList()"><i class="fa-solid fa-rotate"></i> تحديث قائمة الاختبارات</button>
+                        </div>
+                    </div>
+                    <div class="role-box">
+                        <h4><i class="fa-solid fa-folder-plus"></i> إضافة اختبار شفوي جديد (exams)</h4>
+                        <form class="role-inline-form" onsubmit="event.preventDefault(); createNewExamRecord();">
+                            <input type="text" id="facultyNewExamTitle" placeholder="عنوان الاختبار الشفوي..." required>
+                            <input type="text" id="facultyNewExamCode" inputmode="numeric" maxlength="6" placeholder="كود الاختبار..." required>
+                            <select id="facultyNewExamActive" aria-label="حالة تفعيل الاختبار" style="grid-column: 1 / -1;">
+                                <option value="true">نشط ومتاح للطلاب</option>
+                                <option value="false">غير نشط حاليًا</option>
+                            </select>
+                            <button type="submit" id="facultyCreateExamBtn" class="role-mini-btn" style="grid-column: 1 / -1; justify-content: center;">
+                                <span>إضافة الاختبار</span>
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </form>
+                    </div>
+                `;
+                workspaceEl.insertAdjacentHTML('beforeend', oralQuestionsEditorHTML());
+                loadFacultyExamsList();
+            } else {
+                const st = studentSessionRaw ? JSON.parse(studentSessionRaw) : {};
+                workspaceEl.innerHTML = `
+                    <div class="role-box">
+                        <h4><i class="fa-solid fa-id-card"></i> بيانات الطالب المعتمدة للاختبار الشفوي</h4>
+                        <ul class="role-list">
+                            <li><span>اسم الطالب</span><strong>${esc(st.name || '---')}</strong></li>
+                            <li><span>الإيميل الجامعي (اختياري)</span><code>${esc(st.email || 'غير مُدخل')}</code></li>
+                            <li><span>الرقم الجامعي</span><code>${esc(st.university_id || '---')}</code></li>
+                            <li><span>المجموعة / الشعبة</span><code>${esc(st.group_name || '---')}</code></li>
+                        </ul>
+                    </div>
+                    <div class="role-box">
+                        <h4><i class="fa-solid fa-microphone-lines"></i> حالة التسجيل وضوابط النزاهة</h4>
+                        <ul class="role-list">
+                            <li><span>الحفظ السحابي التلقائي في Google Drive</span><i class="fa-brands fa-google-drive" style="color: var(--petrol-light);"></i></li>
+                            <li><span>تفعيل بيئة الأمان ومنع تبديل النوافذ</span><i class="fa-solid fa-shield-halved" style="color: var(--petrol-light);"></i></li>
+                        </ul>
+                        <div style="margin-top: 10px;">
+                            <button type="button" class="role-mini-btn" onclick="launchOralWorkspace(${jsArgJson(st)})"><i class="fa-solid fa-microphone"></i> فتح مسجل الاختبار الشفوي</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            panel.classList.add('active');
+            if (scrollToPanel) {
+                setTimeout(() => {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 220);
+            }
+        }
+
+        function isValidOptionalEmail(v) { return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+        function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function jsArg(v) { return esc(JSON.stringify(String(v ?? ''))); }
+        function jsArgJson(obj) { return esc(JSON.stringify(obj || {})); }
+
+        function openStandaloneProfilePage(event) {
+            if (event) event.preventDefault();
+            const page = document.getElementById('standaloneProfilePage');
+            document.body.classList.remove('subpage-view-active');
+            document.getElementById('standaloneSubpage')?.classList.remove('active');
+            document.body.classList.add('profile-view-active');
+            if (page) {
+                page.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            history.replaceState(null, '', '?page=akram-fathy-mostafa');
+        }
+    </script>
+</body>
+</html>
