@@ -2759,22 +2759,34 @@
                 const result = await response.json();
 
                 if (result.status === 'success') {
-                    // تسجيل النتيجة/المشاركة في Supabase أيضاً إذا كان هناك اختبار نشط مرتبط
-                    if (activeOralStudent.exam_id) {
-                        try {
-                            await supabaseClient.from('exam_results').insert({
-                                exam_id: String(activeOralStudent.exam_id),
-                                student_name: activeOralStudent.name,
-                                student_email: activeOralStudent.email || null,
-                                university_id: activeOralStudent.university_id,
-                                score: 0,
-                                total_points: 10,
-                                percentage: 0,
-                                violations: oralViolationsCount,
-                                duration_seconds: MAX_ORAL_SECONDS - oralRemainingSeconds,
-                                answers: { oral_question: activeOralStudent.questionNum, drive_url: result.fileUrl || '', violation_events: oralViolationEvents }
-                            });
-                        } catch (_e) {}
+                    // تسجيل النتيجة/المشاركة في Supabase أيضاً مع محاولة بديلة في حال اختلاف الأعمدة
+                    try {
+                        const basePayload = {
+                            exam_id: activeOralStudent.exam_id ? String(activeOralStudent.exam_id) : null,
+                            student_name: activeOralStudent.name,
+                            university_id: activeOralStudent.university_id,
+                            violations: oralViolationsCount,
+                            duration_seconds: MAX_ORAL_SECONDS - oralRemainingSeconds,
+                            answers: {
+                                oral_question: activeOralStudent.questionNum,
+                                drive_url: result.fileUrl || '',
+                                violation_count: oralViolationsCount,
+                                violation_events: oralViolationEvents
+                            }
+                        };
+                        const fullPayload = {
+                            ...basePayload,
+                            student_email: activeOralStudent.email || null,
+                            score: 0,
+                            total_points: 10,
+                            percentage: 0
+                        };
+                        let { error: insErr } = await supabaseClient.from('exam_results').insert(fullPayload);
+                        if (insErr) {
+                            await supabaseClient.from('exam_results').insert(basePayload);
+                        }
+                    } catch (_e) {
+                        console.warn('Supabase insert warning:', _e);
                     }
 
                     statusBanner.className = 'oral-status-banner success';
@@ -3778,24 +3790,21 @@
             }
         }
 
+        window._lastIntegrityRecords = [];
+
         async function loadFacultyIntegrityReport() {
             const rowsEl = document.getElementById('facultyIntegrityRows');
             if (!rowsEl) return;
             rowsEl.innerHTML = '<tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr>';
             try {
-                const { data: exams, error: examsError } = await supabaseClient.from('exams').select('id');
-                if (examsError) throw examsError;
-                const examIds = (exams || []).map(x => x.id).filter(x => x !== null && x !== undefined);
-                if (!examIds.length) {
-                    rowsEl.innerHTML = '<tr><td colspan="4">لا توجد اختبارات مرتبطة بسجلات نزاهة حتى الآن.</td></tr>';
-                    ['facultyIntegrityTotal','facultyIntegrityStudents','facultyIntegrityFlagged'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='0'; });
-                    return;
-                }
-                const { data, error } = await supabaseClient.from('exam_results')
-                    .select('exam_id,student_name,university_id,violations,answers,created_at')
-                    .in('exam_id', examIds).order('created_at', { ascending: false });
+                const { data, error } = await supabaseClient
+                    .from('exam_results')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(500);
                 if (error) throw error;
                 const records = data || [];
+                window._lastIntegrityRecords = records;
                 const total = records.reduce((sum, r) => sum + (Number(r.violations) || Number(r.answers?.violation_count) || 0), 0);
                 const flagged = records.filter(r => (Number(r.violations) || Number(r.answers?.violation_count) || 0) > 0);
                 const uniqueStudents = new Set(records.map(r => String(r.university_id || r.student_name || '')).filter(Boolean));
@@ -3816,6 +3825,44 @@
             } catch (err) {
                 rowsEl.innerHTML = `<tr><td colspan="4">تعذر تحميل المخالفات من قاعدة البيانات: ${esc(err.message || 'خطأ غير معروف')}</td></tr>`;
             }
+        }
+
+        function exportIntegrityReportCSV() {
+            const records = window._lastIntegrityRecords || [];
+            if (!records.length) {
+                notify('لا توجد سجلات متاحة للتصدير حاليًا؛ اضغط تحديث سجل النزاهة أولاً');
+                return;
+            }
+            const headers = ['اسم الطالب', 'الرقم الجامعي', 'عدد المخالفات', 'تفاصيل الرصد', 'رابط التسجيل في Drive', 'تاريخ التسجيل'];
+            const csvRows = [headers.join(',')];
+            records.forEach(r => {
+                const count = Number(r.violations) || Number(r.answers?.violation_count) || 0;
+                const events = r.answers?.violation_events || [];
+                const details = events.length
+                    ? events.map(e => `${e.type || 'مغادرة صفحة الاختبار'} (${e.occurredAt || ''})`).join(' | ')
+                    : (count ? 'تم تسجيل العدد بدون تفاصيل' : 'لا توجد مخالفات');
+                const driveUrl = r.answers?.drive_url || '';
+                const dateStr = r.created_at || r.submitted_at || '';
+                const row = [
+                    r.student_name || '',
+                    r.university_id || '',
+                    count,
+                    details,
+                    driveUrl,
+                    dateStr
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+                csvRows.push(row.join(','));
+            });
+            const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `سجل_النزاهة_الأكاديمية_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            notify('تم تصدير سجل النزاهة بصيغة CSV بنجاح');
         }
 
         function renderRoleDashboard(role, scrollToPanel = false) {
@@ -3923,7 +3970,10 @@
                                 <tbody id="facultyIntegrityRows"><tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr></tbody>
                             </table>
                         </div>
-                        <button type="button" class="role-mini-btn" onclick="loadFacultyIntegrityReport()"><i class="fa-solid fa-rotate"></i> تحديث سجل النزاهة</button>
+                        <div class="rpt-actions">
+                            <button type="button" class="role-mini-btn" onclick="loadFacultyIntegrityReport()"><i class="fa-solid fa-rotate"></i> تحديث سجل النزاهة</button>
+                            <button type="button" class="role-mini-btn secondary" onclick="exportIntegrityReportCSV()"><i class="fa-solid fa-file-excel"></i> تصدير سجل النزاهة (Excel / CSV)</button>
+                        </div>
                         <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">يعرض هذا التقرير المخالفات المحفوظة في جدول exam_results بقاعدة البيانات. ويُرسل عدد المخالفات وتفاصيلها أيضًا مع بيانات التسجيل إلى Google Apps Script.</p>
                     </div>
                 `;
