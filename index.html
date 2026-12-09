@@ -2208,6 +2208,61 @@
         <div class="spp-container" id="subpageBodyContainer"></div>
     </section>
 
+    <div id="editExamModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="تعديل بيانات الاختبار" onclick="if(event.target===this) closeEditExamModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4><i class="fa-solid fa-pen-to-square" style="color: var(--petrol-light); margin-left: 6px;"></i> تعديل بيانات الاختبار</h4>
+                <button type="button" class="close-modal" aria-label="إغلاق النافذة" onclick="closeEditExamModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="editExamForm" onsubmit="event.preventDefault(); saveEditedExamRecord();">
+                <input type="hidden" id="editExamOriginalId">
+                <input type="hidden" id="editExamOriginalCode">
+
+                <div class="form-group">
+                    <label for="editExamTitle">عنوان الاختبار الشفوي</label>
+                    <input type="text" id="editExamTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editExamGroup">المجموعة</label>
+                    <select id="editExamGroup" required>
+                        <option value="">-- اختر المجموعة --</option>
+                        <option value="مجموعة 1">مجموعة 1</option>
+                        <option value="مجموعة 2">مجموعة 2</option>
+                        <option value="مجموعة 3">مجموعة 3</option>
+                        <option value="مجموعة 4">مجموعة 4</option>
+                        <option value="مجموعة 5">مجموعة 5</option>
+                        <option value="مجموعة 6">مجموعة 6</option>
+                        <option value="مجموعة 7">مجموعة 7</option>
+                        <option value="مجموعة 8">مجموعة 8</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editExamCode">كود الاختبار (3–6 أرقام)</label>
+                    <input type="text" id="editExamCode" inputmode="numeric" maxlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editExamActive">حالة الاختبار</label>
+                    <select id="editExamActive">
+                        <option value="true">نشط</option>
+                        <option value="false">مغلق</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="submit" id="saveEditExamBtn" class="btn-start" style="flex: 1;">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>حفظ التعديلات</span>
+                    </button>
+                    <button type="button" class="role-mini-btn secondary" onclick="closeEditExamModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite">
         <i class="fa-solid fa-circle-info" style="color: var(--petrol-light);"></i>
         <span id="toastMsg">رسالة النظام</span>
@@ -2488,7 +2543,7 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeAuthModal();
+            if (e.key === 'Escape') { closeAuthModal(); closeEditExamModal(); }
         });
 
         ['copy', 'cut', 'paste', 'contextmenu'].forEach(evt => {
@@ -2731,7 +2786,7 @@
             const pledge = document.getElementById('oralPledgeCheck');
             const btnSubmit = document.getElementById('btnOralSubmit');
 
-            ['studentUniversityId', 'modalStudentUniId', 'examCode', 'modalStudentExamCode'].forEach(id => {
+            ['studentUniversityId', 'modalStudentUniId', 'examCode', 'modalStudentExamCode', 'facultyNewExamCode', 'editExamCode'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('input', () => {
@@ -3871,21 +3926,157 @@
                     return;
                 }
 
-                listEl.innerHTML = data.map(ex => {
+                window._facultyExamsCache = {};
+                listEl.innerHTML = data.map((ex, idx) => {
                     const examId = ex.id !== undefined && ex.id !== null ? String(ex.id) : '';
-                    const code = ex.exam_code || ex.code || '---';
-                    const title = getExamDisplayTitle(ex) || ('اختبار ' + code);
-                    const grp = getExamGroup(ex) || 'كل المجموعات';
+                    const code = String(ex.exam_code || ex.code || '').trim();
+                    const rawTitle = getExamDisplayTitle(ex) || ('اختبار ' + (code || '---'));
+                    const grp = getExamGroup(ex) || '';
                     const active = !(ex.is_active === false || ex.status === 'inactive' || ex.status === 'closed');
+                    const cacheKey = examId || ('code_' + code + '_' + idx);
+
+                    window._facultyExamsCache[cacheKey] = {
+                        id: examId,
+                        title: rawTitle,
+                        group: grp,
+                        code: code,
+                        isActive: active
+                    };
+
                     return `<li>
-                        <span><strong>${esc(title)}</strong> — <em>${esc(grp)}</em> — كود: <code>${esc(code)}</code> (${active ? 'نشط' : 'مغلق'})</span>
+                        <span><strong>${esc(rawTitle)}</strong> — <em>${esc(grp || 'كل المجموعات')}</em> — كود: <code>${esc(code || '---')}</code> (${active ? 'نشط' : 'مغلق'})</span>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                            <button type="button" class="role-mini-btn secondary" style="color: #DC2626;" onclick="deleteExamRecord(${jsArg(examId)}, ${jsArg(code)}, ${jsArg(title)})"><i class="fa-solid fa-trash"></i> حذف</button>
+                            <button type="button" class="role-mini-btn secondary" onclick="openEditExamModal(${jsArg(cacheKey)})"><i class="fa-solid fa-pen-to-square"></i> تعديل</button>
+                            <button type="button" class="role-mini-btn secondary" style="color: #DC2626;" onclick="deleteExamRecord(${jsArg(examId)}, ${jsArg(code)}, ${jsArg(rawTitle)})"><i class="fa-solid fa-trash"></i> حذف</button>
                         </div>
                     </li>`;
                 }).join('');
             } catch (_err) {
                 listEl.innerHTML = '<li><span>تعذر الاتصال بجدول exams</span></li>';
+            }
+        }
+
+        function openEditExamModal(cacheKey) {
+            const modal = document.getElementById('editExamModal');
+            const examData = window._facultyExamsCache && window._facultyExamsCache[cacheKey];
+            if (!modal || !examData) return;
+
+            document.getElementById('editExamOriginalId').value = examData.id || '';
+            document.getElementById('editExamOriginalCode').value = examData.code || '';
+
+            let cleanTitle = String(examData.title || '').trim();
+            const prefixMatch = cleanTitle.match(/^(?:\[([^\]]+)\]|(مجموعة\s*[0-9٠-٩]+))\s*[-–—:|]?\s*(.*)$/);
+            let detectedGroup = examData.group || '';
+            if (prefixMatch) {
+                if (!detectedGroup) detectedGroup = (prefixMatch[1] || prefixMatch[2] || '').trim();
+                if (prefixMatch[3]) cleanTitle = prefixMatch[3].trim();
+            }
+
+            document.getElementById('editExamTitle').value = cleanTitle;
+            document.getElementById('editExamGroup').value = detectedGroup;
+            document.getElementById('editExamCode').value = examData.code || '';
+            document.getElementById('editExamActive').value = examData.isActive ? 'true' : 'false';
+
+            modal.classList.add('active');
+        }
+
+        function closeEditExamModal() {
+            document.getElementById('editExamModal')?.classList.remove('active');
+        }
+
+        async function saveEditedExamRecord() {
+            const origId = document.getElementById('editExamOriginalId').value.trim();
+            const origCode = document.getElementById('editExamOriginalCode').value.trim();
+            const title = document.getElementById('editExamTitle').value.trim();
+            const groupName = document.getElementById('editExamGroup').value.trim();
+            const examCode = normalizeDigits(document.getElementById('editExamCode').value).trim();
+            const isActive = document.getElementById('editExamActive').value === 'true';
+            const btn = document.getElementById('saveEditExamBtn');
+
+            if (!title || !groupName || !examCode) {
+                notify('يرجى إدخال عنوان الاختبار واختيار المجموعة وكتابة الكود');
+                return;
+            }
+            if (!/^[0-9]{3,6}$/.test(examCode)) {
+                notify('كود الاختبار يجب أن يكون من 3 إلى 6 أرقام');
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الحفظ...</span>';
+            }
+
+            try {
+                if (examCode !== origCode) {
+                    const { data: dupRows, error: dupErr } = await supabaseClient
+                        .from('exams')
+                        .select('id, exam_code')
+                        .eq('exam_code', examCode);
+
+                    if (!dupErr && Array.isArray(dupRows) && dupRows.length > 0) {
+                        const conflict = dupRows.some(r => String(r.id) !== origId);
+                        if (conflict) {
+                            notify('هذا الكود مستخدم بالفعل في اختبار آخر');
+                            return;
+                        }
+                    }
+                }
+
+                const updatePayload = {
+                    title: title,
+                    group_name: groupName,
+                    exam_code: examCode,
+                    is_active: isActive,
+                    status: isActive ? 'active' : 'inactive'
+                };
+
+                const runUpdate = async (payload) => {
+                    let q = supabaseClient.from('exams').update(payload);
+                    if (origId) {
+                        q = q.eq('id', origId);
+                    } else {
+                        q = q.eq('exam_code', origCode);
+                    }
+                    return await q.select();
+                };
+
+                if (!origId && !origCode) {
+                    notify('تعذر تحديد معرف الاختبار للتحديث');
+                    return;
+                }
+
+                let { data: updatedRows, error } = await runUpdate(updatePayload);
+
+                if (error && (error.message || '').includes('group_name')) {
+                    delete updatePayload.group_name;
+                    updatePayload.title = `[${groupName}] ${title}`;
+                    ({ data: updatedRows, error } = await runUpdate(updatePayload));
+                }
+                if (error && (error.message || '').includes('status')) {
+                    delete updatePayload.status;
+                    ({ data: updatedRows, error } = await runUpdate(updatePayload));
+                }
+
+                if (error) {
+                    notify('تعذر تحديث الاختبار: ' + error.message);
+                    return;
+                }
+                if (!updatedRows || updatedRows.length === 0) {
+                    notify('لم يتم تحديث أي صف في قاعدة البيانات — تحقق من صلاحيات التعديل (UPDATE RLS)');
+                    return;
+                }
+
+                closeEditExamModal();
+                notify('تم تحديث بيانات الاختبار بنجاح');
+                await loadFacultyExamsList();
+            } catch (_err) {
+                notify('حدث خطأ أثناء حفظ تعديلات الاختبار');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>حفظ التعديلات</span>';
+                }
             }
         }
 
@@ -3998,7 +4189,7 @@
                 }
 
                 if (!deletedRows || deletedRows.length === 0) {
-                    notify('لم يتم حذف الاختبار من قاعدة البيانات');
+                    notify('لم يتم حذف الاختبار من قاعدة البيانات — تحقق من صلاحيات الحذف (DELETE RLS)');
                     return;
                 }
 
