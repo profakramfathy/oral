@@ -503,12 +503,12 @@
             background: linear-gradient(135deg, #005F6B, #00A896);
             color: #fff;
             border: none;
-            min-height: 46px;
+            min-height: 48px;
             padding: 12px 18px;
             border-radius: 12px;
             font-family: inherit;
             font-weight: 800;
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -528,8 +528,9 @@
             box-shadow: 0 6px 18px var(--petrol-glow);
         }
 
-        .btn-start:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-start:disabled { opacity: 0.55; cursor: not-allowed; }
 
+        /* واجهة الاختبار المبسطة للطالب */
         .oral-exam-workspace {
             display: none;
             background: var(--bg-card);
@@ -544,6 +545,41 @@
 
         .oral-exam-workspace.active {
             display: block;
+        }
+
+        .student-steps-bar {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .student-step-pill {
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .student-step-pill.active {
+            background: var(--petrol-soft);
+            border-color: var(--petrol-light);
+            color: var(--petrol-main);
+        }
+
+        .student-step-pill.done {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: #10B981;
+            color: #059669;
         }
 
         .oral-question-card {
@@ -569,10 +605,10 @@
         }
 
         .oral-q-text {
-            font-size: clamp(0.98rem, 2vw, 1.14rem);
+            font-size: clamp(1.02rem, 2.1vw, 1.2rem);
             font-weight: 800;
             color: var(--text-main);
-            line-height: 1.65;
+            line-height: 1.7;
         }
 
         .recorder-stage {
@@ -584,7 +620,7 @@
         }
 
         .oral-timer {
-            font-size: clamp(2rem, 4vw, 2.6rem);
+            font-size: clamp(2.1rem, 4.5vw, 2.8rem);
             font-weight: 800;
             color: var(--petrol-main);
             font-variant-numeric: tabular-nums;
@@ -610,23 +646,24 @@
         }
 
         .rec-btn {
-            min-height: 44px;
-            padding: 10px 20px;
-            border-radius: 12px;
+            min-height: 48px;
+            padding: 11px 22px;
+            border-radius: 14px;
             border: none;
             font-family: inherit;
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             transition: var(--transition);
         }
 
-        .rec-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .rec-btn.record { background: #DC2626; color: #FFFFFF; }
-        .rec-btn.record:hover:not(:disabled) { background: #B91C1C; }
+        .rec-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .rec-btn.record { background: #DC2626; color: #FFFFFF; box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25); }
+        .rec-btn.record:hover:not(:disabled) { background: #B91C1C; transform: translateY(-2px); }
         .rec-btn.stop { background: #1E293B; color: #FFFFFF; }
         .rec-btn.reset { background: var(--bg-card); color: var(--text-main); border: 1.5px solid var(--border-color); }
 
@@ -635,27 +672,28 @@
             align-items: flex-start;
             gap: 10px;
             background: var(--gold-soft);
-            border: 1px solid rgba(198, 146, 43, 0.45);
+            border: 1.5px solid rgba(198, 146, 43, 0.5);
             border-radius: 12px;
             padding: 12px 14px;
             margin: 1rem 0;
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-weight: 700;
         }
 
         .oral-pledge input {
-            width: 18px;
-            height: 18px;
-            margin-top: 4px;
+            width: 20px;
+            height: 20px;
+            margin-top: 3px;
             accent-color: var(--petrol-main);
+            flex-shrink: 0;
         }
 
         .oral-status-banner {
             display: none;
             margin-top: 12px;
-            padding: 12px 16px;
+            padding: 13px 16px;
             border-radius: 12px;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 800;
             text-align: center;
         }
@@ -702,7 +740,7 @@
 
         .activities-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 1.1rem;
         }
 
@@ -850,7 +888,6 @@
         }
 
         .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem; position: relative; z-index: 2; }
-        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.15rem; }
 
         .user-mgmt-banner .portal-card {
             background: rgba(255, 255, 255, 0.12);
@@ -1410,13 +1447,13 @@
 
         .role-mini-btn {
             min-height: 38px;
-            padding: 7px 13px;
+            padding: 7px 14px;
             border-radius: 9px;
             border: none;
             background: linear-gradient(135deg, #005F6B, #00A896);
             color: #FFFFFF;
             font-family: inherit;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
@@ -1433,14 +1470,34 @@
         }
 
         .role-mini-btn.secondary {
-            background: var(--bg-subtle);
+            background: var(--bg-card);
             color: var(--text-main);
             border: 1px solid var(--border-color);
         }
 
+        .role-mini-btn.danger {
+            background: rgba(220, 38, 38, 0.12);
+            color: #DC2626;
+            border: 1px solid rgba(220, 38, 38, 0.35);
+        }
+
+        .role-mini-btn.danger:hover:not(:disabled) {
+            background: #DC2626;
+            color: #FFFFFF;
+        }
+
+        .role-mini-btn.questions-toggle-btn {
+            background: linear-gradient(135deg, #003B46, #006D77);
+            color: #FFFFFF;
+            border: 1.5px solid #5EEAD4;
+            padding: 9px 16px;
+            font-size: 0.86rem;
+            box-shadow: 0 4px 12px rgba(0, 59, 70, 0.18);
+        }
+
         .exam-settings-box {
             background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
+            border: 1.5px solid var(--petrol-light);
             border-radius: var(--radius-md);
             padding: 1.15rem;
             margin-top: 0.25rem;
@@ -1449,7 +1506,7 @@
             font-size: 0.98rem;
             font-weight: 800;
             color: var(--text-main);
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.65rem;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -1470,49 +1527,24 @@
             min-width: 0;
         }
         .settings-field label {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 800;
-            color: var(--text-muted);
+            color: var(--petrol-main);
         }
         .settings-field input,
+        .settings-field textarea,
         .settings-field select {
             width: 100%;
-            min-height: 40px;
-            padding: 7px 10px;
+            min-height: 42px;
+            padding: 8px 11px;
             border: 1.5px solid var(--border-color);
             border-radius: 9px;
             background: var(--bg-card);
             color: var(--text-main);
             font-family: inherit;
-            font-size: 0.86rem;
+            font-size: 0.88rem;
             font-weight: 700;
-        }
-        .settings-checks-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 8px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-bottom: 12px;
-        }
-        .settings-checks-grid label {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .csv-import-strip {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border-color);
+            line-height: 1.5;
         }
 
         body.exam-session-active { overflow: hidden !important; }
@@ -1537,21 +1569,27 @@
             flex-direction: column; justify-content: center; gap: 12px;
             background: var(--bg-body) !important;
         }
-        body.exam-session-active #oralExamWorkspace .role-panel-header { margin: 0; }
+        body.exam-session-active #oralExamWorkspace > * {
+            max-width: 780px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        body.exam-session-active #oralExamWorkspace .role-panel-header { margin-bottom: 0; }
         body.exam-session-active #oralExamWorkspace .oral-question-card,
-        body.exam-session-active #oralExamWorkspace .recorder-stage { margin: 0; }
-        body.exam-session-active #oralExamWorkspace .oral-question-card { padding: 12px 14px; }
+        body.exam-session-active #oralExamWorkspace .recorder-stage { margin-bottom: 0; }
+        body.exam-session-active #oralExamWorkspace .oral-question-card { padding: 14px 16px; }
         body.exam-session-active #oralExamWorkspace .oral-pledge { margin: 0; }
-        body.exam-session-active #oralExamWorkspace .oral-timer { font-size: clamp(2rem, 7vh, 3.1rem); }
-        body.exam-session-active #oralExamWorkspace .close-modal { display: none; }
+        body.exam-session-active #oralExamWorkspace .oral-timer { font-size: clamp(2.1rem, 7vh, 3.2rem); }
         @media (max-width: 600px) {
             body.exam-session-active #oralExamWorkspace { justify-content: flex-start; }
             body.exam-session-active #oralExamWorkspace .role-panel-header { align-items: flex-start; }
             body.exam-session-active #oralExamWorkspace .role-panel-identity { flex-basis: 100%; }
+            .student-steps-bar { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 1024px) {
-            .activities-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .activities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .hero-banner { grid-template-columns: 1fr; }
         }
@@ -1573,7 +1611,7 @@
 
             .hero-highlights { grid-template-columns: 1fr; gap: 8px; }
             .quick-form-grid { grid-template-columns: 1fr; gap: 9px; }
-            .activities-grid, .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 0.95rem; }
+            .activities-grid, .grid-3 { grid-template-columns: 1fr; gap: 0.95rem; }
 
             .user-mgmt-header { justify-content: center; text-align: center; }
             .user-mgmt-title { justify-content: center; }
@@ -1756,19 +1794,12 @@
         .rpt-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
         .rpt-table-wrap{overflow-x:auto;margin:10px 0}
         .rpt-table{width:100%;border-collapse:collapse;font-size:.85rem}
-        .rpt-table th,.rpt-table td{padding:7px 10px;border-bottom:1px solid var(--border-color);text-align:right;white-space:nowrap}
+        .rpt-table th,.rpt-table td{padding:8px 10px;border-bottom:1px solid var(--border-color);text-align:right;white-space:nowrap}
         .rpt-table th{background:var(--bg-subtle);color:var(--petrol-main)}
-        .rpt-bar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
-        .rpt-bar-row i{display:block;height:14px;border-radius:7px;background:var(--petrol-light);min-width:2px}
-        .rpt-badge{padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--petrol-soft);color:var(--petrol-main)}
-        .rpt-h{margin:14px 0 4px;font-size:.95rem;color:var(--petrol-main)}
-        .rpt-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md)}
-    
-        /* Mobile-first compact & responsive refinements (<= 768px) */
+        .rpt-badge{padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--petrol-soft);color:var(--petrol-main)}
+
         @media (max-width: 768px) {
-            .top-platform-bar {
-                padding: 0.55rem 10px;
-            }
+            .top-platform-bar { padding: 0.55rem 10px; }
             .platform-identity {
                 flex-direction: row;
                 align-items: center;
@@ -1814,12 +1845,8 @@
                 text-overflow: ellipsis;
             }
 
-            header {
-                padding: 0.5rem 10px;
-            }
-            .header-inner {
-                gap: 6px;
-            }
+            header { padding: 0.5rem 10px; }
+            .header-inner { gap: 6px; }
             .developer-brand {
                 flex-direction: row;
                 align-items: center;
@@ -1834,9 +1861,7 @@
                 font-size: 0.98rem;
                 border-radius: 10px;
             }
-            .developer-text h2 {
-                font-size: 0.86rem;
-            }
+            .developer-text h2 { font-size: 0.86rem; }
             .developer-text span {
                 font-size: 0.68rem;
                 white-space: nowrap;
@@ -1857,33 +1882,12 @@
                 flex: unset;
             }
 
-            .hero-section {
-                margin: 0.7rem auto 0.5rem;
-                padding: 0 10px;
-            }
-            .hero-banner {
-                padding: 0.95rem 0.85rem;
-                gap: 0.85rem;
-                border-radius: 18px;
-            }
-            .hero-badge {
-                padding: 4px 10px;
-                font-size: 0.7rem;
-                margin-bottom: 0.5rem;
-            }
-            .hero-content h2 {
-                font-size: 1.08rem;
-                margin-bottom: 0.4rem;
-            }
-            .hero-content p {
-                font-size: 0.78rem;
-                line-height: 1.45;
-                margin-bottom: 0.65rem;
-            }
-            .hero-highlights {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 5px;
-            }
+            .hero-section { margin: 0.7rem auto 0.5rem; padding: 0 10px; }
+            .hero-banner { padding: 0.95rem 0.85rem; gap: 0.85rem; border-radius: 18px; }
+            .hero-badge { padding: 4px 10px; font-size: 0.7rem; margin-bottom: 0.5rem; }
+            .hero-content h2 { font-size: 1.08rem; margin-bottom: 0.4rem; }
+            .hero-content p { font-size: 0.78rem; line-height: 1.45; margin-bottom: 0.65rem; }
+            .hero-highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
             .highlight-pill {
                 padding: 6px 6px;
                 font-size: 0.66rem;
@@ -1893,110 +1897,33 @@
                 text-align: center;
             }
 
-            .quick-exam-box {
-                padding: 0.9rem 0.8rem;
-                border-radius: 16px;
-            }
-            .quick-exam-box h3 {
-                font-size: 0.95rem;
-            }
-            .quick-exam-box > p {
-                font-size: 0.75rem;
-                margin-bottom: 0.7rem;
-            }
-            .quick-form-grid {
-                gap: 7px;
-                margin-bottom: 9px;
-            }
-            .quick-field label {
-                font-size: 0.72rem;
-            }
-            .quick-field input, .quick-field select {
-                min-height: 38px;
-                padding: 7px 10px;
-                border-radius: 9px;
-            }
-            .btn-start {
-                min-height: 40px;
-                padding: 9px 12px;
-                font-size: 0.84rem;
-                border-radius: 10px;
-            }
+            .quick-exam-box { padding: 0.9rem 0.8rem; border-radius: 16px; }
+            .quick-exam-box h3 { font-size: 0.95rem; }
+            .quick-exam-box > p { font-size: 0.75rem; margin-bottom: 0.7rem; }
+            .quick-form-grid { gap: 7px; margin-bottom: 9px; }
+            .quick-field label { font-size: 0.72rem; }
+            .quick-field input, .quick-field select { min-height: 40px; padding: 7px 10px; border-radius: 9px; }
+            .btn-start { min-height: 44px; padding: 9px 12px; font-size: 0.86rem; border-radius: 10px; }
 
-            .container {
-                padding: 0.35rem 10px calc(2rem + var(--safe-bottom));
-            }
-            .section-header {
-                margin: 1.15rem 0 0.7rem;
-                padding-bottom: 0.45rem;
-            }
-            .section-title .step-badge {
-                width: 28px;
-                height: 28px;
-                min-width: 28px;
-                font-size: 0.8rem;
-                border-radius: 8px;
-            }
-            .section-title h3 {
-                font-size: 0.96rem;
-            }
-            .section-subtitle {
-                font-size: 0.74rem;
-            }
-            .activity-card, .tool-card, .portal-card {
-                padding: 0.9rem;
-                border-radius: 14px;
-                gap: 8px;
-            }
-            .activity-icon, .tool-icon {
-                width: 34px;
-                height: 34px;
-                min-width: 34px;
-                font-size: 0.95rem;
-                border-radius: 9px;
-            }
-            .activity-head h4, .tool-info h5, .portal-card h4 {
-                font-size: 0.88rem;
-            }
-            .activity-card p, .tool-info p, .portal-card p {
-                font-size: 0.76rem;
-                line-height: 1.4;
-                margin-bottom: 0.55rem;
-            }
-            .activity-link, .card-footer-btn {
-                min-height: 34px;
-                padding: 6px 10px;
-                font-size: 0.75rem;
-            }
-            .user-mgmt-banner {
-                padding: 1rem 0.85rem;
-                border-radius: 18px;
-                margin-top: 1.2rem;
-            }
-            .user-mgmt-header {
-                margin-bottom: 0.9rem;
-                padding-bottom: 0.7rem;
-            }
-            .user-mgmt-title h3 {
-                font-size: 0.98rem;
-            }
-            .user-mgmt-subtitle {
-                font-size: 0.74rem;
-            }
-            .security-strip {
-                margin-top: 1.2rem;
-                padding: 0.8rem 0.9rem;
-            }
-            .sec-item {
-                font-size: 0.76rem;
-            }
-            footer {
-                padding: 1rem 10px calc(1rem + var(--safe-bottom));
-                font-size: 0.74rem;
-            }
+            .container { padding: 0.35rem 10px calc(2rem + var(--safe-bottom)); }
+            .section-header { margin: 1.15rem 0 0.7rem; padding-bottom: 0.45rem; }
+            .section-title .step-badge { width: 28px; height: 28px; min-width: 28px; font-size: 0.8rem; border-radius: 8px; }
+            .section-title h3 { font-size: 0.96rem; }
+            .section-subtitle { font-size: 0.74rem; }
+            .activity-card, .tool-card, .portal-card { padding: 0.9rem; border-radius: 14px; gap: 8px; }
+            .activity-icon, .tool-icon { width: 34px; height: 34px; min-width: 34px; font-size: 0.95rem; border-radius: 9px; }
+            .activity-head h4, .tool-info h5, .portal-card h4 { font-size: 0.88rem; }
+            .activity-card p, .tool-info p, .portal-card p { font-size: 0.76rem; line-height: 1.4; margin-bottom: 0.55rem; }
+            .activity-link, .card-footer-btn { min-height: 34px; padding: 6px 10px; font-size: 0.75rem; }
+            .user-mgmt-banner { padding: 1rem 0.85rem; border-radius: 18px; margin-top: 1.2rem; }
+            .user-mgmt-header { margin-bottom: 0.9rem; padding-bottom: 0.7rem; }
+            .user-mgmt-title h3 { font-size: 0.98rem; }
+            .user-mgmt-subtitle { font-size: 0.74rem; }
+            .security-strip { margin-top: 1.2rem; padding: 0.8rem 0.9rem; }
+            .sec-item { font-size: 0.76rem; }
+            footer { padding: 1rem 10px calc(1rem + var(--safe-bottom)); font-size: 0.74rem; }
         }
 
-    
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -2082,26 +2009,22 @@
             </div>
 
             <div class="quick-exam-box">
-                <h3><i class="fa-solid fa-id-card-clip"></i> دخول الطالب للاختبار الشفوي</h3>
-                <p>أدخل بياناتك الجامعية لفتح سؤالك الشفوي المخصص وبدء التسجيل الصوتي الآمن</p>
+                <h3><i class="fa-solid fa-user-graduate"></i> دخول الطالب للاختبار الشفوي</h3>
+                <p>أدخل بياناتك الأساسية لفتح سؤالك وبدء التسجيل الصوتي مباشرة</p>
                 <form onsubmit="event.preventDefault(); startOralExamSession();">
                     <div class="quick-form-grid">
-                        <div class="quick-field">
-                            <label for="studentFullName"><i class="fa-solid fa-user"></i> اسم الطالب</label>
-                            <input type="text" id="studentFullName" autocomplete="name" placeholder="الاسم رباعيًا" required>
+                        <div class="quick-field full">
+                            <label for="studentFullName"><i class="fa-solid fa-user"></i> اسم الطالب رباعيًا</label>
+                            <input type="text" id="studentFullName" autocomplete="name" placeholder="اكتب اسمك رباعيًا" required>
                         </div>
                         <div class="quick-field">
                             <label for="studentUniversityId"><i class="fa-solid fa-id-badge"></i> الرقم الجامعي / الجلوس</label>
                             <input type="text" id="studentUniversityId" inputmode="numeric" placeholder="مثال: 20261045" required>
                         </div>
                         <div class="quick-field">
-                            <label for="studentQuickEmail"><i class="fa-solid fa-envelope"></i> الإيميل الجامعي (اختياري)</label>
-                            <input type="email" id="studentQuickEmail" autocomplete="email" inputmode="email" placeholder="student@svu.edu.eg (اختياري)">
-                        </div>
-                        <div class="quick-field">
-                            <label for="studentGroupSelect"><i class="fa-solid fa-users"></i> الشعبة / المجموعة</label>
+                            <label for="studentGroupSelect"><i class="fa-solid fa-users"></i> المجموعة</label>
                             <select id="studentGroupSelect" required>
-                                <option value="">-- اختر المجموعة --</option>
+                                <option value="">-- اختر مجموعتك --</option>
                                 <option value="مجموعة 1">مجموعة 1</option>
                                 <option value="مجموعة 2">مجموعة 2</option>
                                 <option value="مجموعة 3">مجموعة 3</option>
@@ -2113,19 +2036,20 @@
                             </select>
                         </div>
                         <div class="quick-field full">
-                            <label for="examCode"><i class="fa-solid fa-key"></i> كود الاختبار الشفوي (خاص بمجموعتك)</label>
-                            <input type="text" id="examCode" class="code-field" inputmode="numeric" maxlength="6" placeholder="الكود الذي حدده عضو هيئة التدريس لمجموعتك" required>
+                            <label for="examCode"><i class="fa-solid fa-key"></i> كود الاختبار (الخاص بمجموعتك)</label>
+                            <input type="text" id="examCode" class="code-field" inputmode="numeric" maxlength="6" placeholder="أدخل كود الاختبار" required>
                         </div>
                     </div>
                     <button type="submit" id="startExamBtn" class="btn-start">
                         <i class="fa-solid fa-microphone"></i>
-                        <span>دخول الطالب وفتح مسجل الاختبار الشفوي</span>
+                        <span>بدء الاختبار الشفوي الآن</span>
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                 </form>
             </div>
         </div>
 
+        <!-- واجهة الاختبار المبسطة وسهلة الاستخدام للطالب -->
         <div id="oralExamWorkspace" class="oral-exam-workspace" aria-live="polite">
             <div class="role-panel-header">
                 <div class="role-panel-identity">
@@ -2133,46 +2057,48 @@
                         <i class="fa-solid fa-microphone-lines"></i>
                     </div>
                     <div>
-                        <h3 id="oralStudentHeaderTitle">جلسة الاختبار الشفوي الإلكتروني</h3>
-                        <p id="oralStudentHeaderSub">يتم توزيع السؤال تلقائياً بناءً على خانة الآحاد في رقمك الجامعي</p>
+                        <h3 id="oralStudentHeaderTitle">جلسة الاختبار الشفوي</h3>
+                        <p id="oralStudentHeaderSub">الرقم الجامعي والمجموعة</p>
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span class="rpt-badge" id="oralViolationBadge"><i class="fa-solid fa-shield-halved"></i> رصد النزاهة نشط</span>
-                    <button type="button" class="role-mini-btn secondary" onclick="closeOralWorkspace()">
-                        <i class="fa-solid fa-xmark"></i>
-                        <span>إغلاق الجلسة</span>
-                    </button>
+                    <span class="rpt-badge" id="oralViolationBadge"><i class="fa-solid fa-shield-halved"></i> الاختبار مؤمّن</span>
                 </div>
+            </div>
+
+            <div class="student-steps-bar" aria-label="خطوات الإجابة">
+                <div class="student-step-pill active" id="stepPill1"><i class="fa-solid fa-book-open"></i> 1. اقرأ السؤال</div>
+                <div class="student-step-pill" id="stepPill2"><i class="fa-solid fa-microphone"></i> 2. سجّل صوتك (60 ث)</div>
+                <div class="student-step-pill" id="stepPill3"><i class="fa-solid fa-paper-plane"></i> 3. أرسل الإجابة</div>
             </div>
 
             <div class="oral-question-card">
                 <div class="oral-q-badge" id="oralQuestionBadge">
                     <i class="fa-solid fa-circle-question"></i>
-                    <span>نموذج السؤال الشفوي رقم (0)</span>
+                    <span>سؤالك الشفوي رقم (0)</span>
                 </div>
                 <p class="oral-q-text" id="oralQuestionText"></p>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; font-weight: 700;">
-                    <i class="fa-solid fa-circle-info" style="color: var(--petrol-light);"></i>
-                    ابدأ التسجيل بذكر <strong>اسمك الرباعي ورقمك الجامعي</strong> في أول 5 ثوانٍ، ثم أجب بإيجاز ووضوح مع ذكر مثال تطبيقي من صياغتك خلال 60 ثانية.
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; font-weight: 700;">
+                    <i class="fa-solid fa-lightbulb" style="color: var(--gold-accent);"></i>
+                    اذكر <strong>اسمك ورقمك الجامعي</strong> أولاً، ثم أجب بوضوح خلال 60 ثانية.
                 </p>
             </div>
 
             <div class="recorder-stage">
-                <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-muted);">الوقت المتبقي للتسجيل الصوتي</div>
+                <div style="font-size: 0.88rem; font-weight: 800; color: var(--text-muted);">الوقت المتبقي</div>
                 <div id="oralTimerDisplay" class="oral-timer">01:00</div>
-                <div id="oralRecordStatus" style="font-size: 0.9rem; font-weight: 800; color: var(--petrol-main);">
-                    جاهز للتسجيل — اضغط على «بدء التسجيل الصوتي»
+                <div id="oralRecordStatus" style="font-size: 0.94rem; font-weight: 800; color: var(--petrol-main);">
+                    اضغط على الزر الأحمر لبدء تسجيل إجابتك
                 </div>
 
                 <div class="rec-controls">
                     <button type="button" id="btnOralRecord" class="rec-btn record">
                         <i class="fa-solid fa-microphone"></i>
-                        <span>بدء التسجيل الصوتي</span>
+                        <span>بدء التسجيل</span>
                     </button>
                     <button type="button" id="btnOralStop" class="rec-btn stop" disabled>
                         <i class="fa-solid fa-stop"></i>
-                        <span>إيقاف التسجيل</span>
+                        <span>إيقاف</span>
                     </button>
                     <button type="button" id="btnOralReset" class="rec-btn reset" style="display: none;">
                         <i class="fa-solid fa-rotate-right"></i>
@@ -2186,13 +2112,13 @@
             <div class="oral-pledge">
                 <input type="checkbox" id="oralPledgeCheck">
                 <label for="oralPledgeCheck" style="cursor: pointer;">
-                    أقر بأن هذا التسجيل الصوتي بصوتي الشخصي وبدون قراءة حرفية من مذكرات أو مصادر خارجية، وأتحمل المسؤولية الأكاديمية الكاملة.
+                    أقر بأن الإجابة بصوتي الشخصي ودون قراءة حرفية أو مساعدة خارجية.
                 </label>
             </div>
 
             <button type="button" id="btnOralSubmit" class="btn-start" disabled>
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span>رفع الإجابة الصوتية إلى Google Drive وتوثيقها في المنصة</span>
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>إرسال الإجابة الصوتية النهائية</span>
             </button>
 
             <div id="oralStatusBanner" class="oral-status-banner"></div>
@@ -2223,7 +2149,6 @@
                 </a>
             </div>
 
-
             <div class="activity-card">
                 <div>
                     <div class="activity-head">
@@ -2244,66 +2169,13 @@
                         <div class="activity-icon"><i class="fa-solid fa-chart-column"></i></div>
                         <h4>رصد الدرجات والتقارير الفورية</h4>
                     </div>
-                    <p>متابعة استجابات الـ 500 طالب، رصد التقديرات بمعيار التصحيح الرباعي، وتصدير الكشوف.</p>
+                    <p>متابعة استجابات الطلاب، إدارة بنك الأسئلة الشفوية، ومراقبة وضبط سجلات النزاهة.</p>
                 </div>
                 <a href="?page=user-management" onclick="openSeparatePage(event, 'user-management')" class="activity-link">
                     <span><i class="fa-solid fa-users-gear"></i> إدارة المستخدمين والتقارير</span>
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
             </div>
-        </div>
-
-        <div class="section-header" id="workflow">
-            <div class="section-title">
-                <span class="step-badge"><i class="fa-solid fa-diagram-project"></i></span>
-                <h3>الأدوات والخدمات وفق تسلسل سير العمل</h3>
-            </div>
-            <span class="section-subtitle">من إعداد الأسئلة الشفوية إلى التسجيل الصوتي والتقييم</span>
-        </div>
-
-        <div class="grid-4">
-
-            <a href="?page=tool-scheduling" onclick="openSeparatePage(event, 'tool-scheduling')" class="tool-card" style="text-decoration: none;">
-                <div class="tool-top">
-                    <div class="tool-icon"><i class="fa-solid fa-stopwatch"></i></div>
-                    <div class="tool-info">
-                        <h5>2. ضبط زمن التسجيل (60 ثانية)</h5>
-                        <p>إيقاف آلي للتسجيل عند انتهاء الدقيقة لضمان العدالة وسرعة التصحيح.</p>
-                    </div>
-                </div>
-                <div class="tool-action-label">
-                    <span><i class="fa-solid fa-clock"></i> ضبط الجدولة والأكواد</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </div>
-            </a>
-
-            <a href="?page=tool-integrity" onclick="openSeparatePage(event, 'tool-integrity')" class="tool-card" style="text-decoration: none;">
-                <div class="tool-top">
-                    <div class="tool-icon"><i class="fa-solid fa-eye"></i></div>
-                    <div class="tool-info">
-                        <h5>3. الأمان وسجل النزاهة</h5>
-                        <p>رصد آلي لمحاولات مغادرة نافذة الاختبار أثناء التسجيل وتوثيقها.</p>
-                    </div>
-                </div>
-                <div class="tool-action-label">
-                    <span><i class="fa-solid fa-clipboard-list"></i> عرض سجل النزاهة</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </div>
-            </a>
-
-            <a href="?page=tool-analytics" onclick="openSeparatePage(event, 'tool-analytics')" class="tool-card" style="text-decoration: none;">
-                <div class="tool-top">
-                    <div class="tool-icon"><i class="fa-brands fa-google-drive"></i></div>
-                    <div class="tool-info">
-                        <h5>4. كشف Google Sheets & Drive</h5>
-                        <p>روابط استماع مباشرة لكل طالب مرتبة بالاسم والرقم الجامعي والمجموعة.</p>
-                    </div>
-                </div>
-                <div class="tool-action-label">
-                    <span><i class="fa-solid fa-file-export"></i> استعراض التحليلات</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </div>
-            </a>
         </div>
 
         <section id="roleDashboardPanel" class="role-dashboard-panel" aria-live="polite">
@@ -2361,7 +2233,7 @@
                     <div>
                         <div class="icon-wrapper"><i class="fa-solid fa-chalkboard-user"></i></div>
                         <h4>عضو هيئة تدريس</h4>
-                        <p>إدارة أسئلة الاختبار الشفوي الـ 10، تعديلها مباشرة، جدولة الاختبارات، ومتابعة تقارير الأداء الفورية.</p>
+                        <p>عرض وتعديل جميع أسئلة الاختبار الشفوي الـ 10، جدولة الاختبارات، وإعادة ضبط المخالفات وسجل النزاهة.</p>
                     </div>
                     <div class="card-footer-btn">
                         <span><i class="fa-solid fa-user-tie"></i> دخول عضو هيئة تدريس</span>
@@ -2373,7 +2245,7 @@
                     <div>
                         <div class="icon-wrapper"><i class="fa-solid fa-user-graduate"></i></div>
                         <h4>طالب</h4>
-                        <p>دخول الطالب بالاسم والرقم الجامعي (والإيميل الجامعي اختياري) لأداء الاختبار الشفوي الصوتي المباشر.</p>
+                        <p>دخول الطالب بالاسم والرقم الجامعي والمجموعة لأداء الاختبار الشفوي الصوتي المباشر.</p>
                     </div>
                     <div class="card-footer-btn">
                         <span><i class="fa-solid fa-microphone"></i> دخول الطالب للاختبار الشفوي</span>
@@ -2438,24 +2310,20 @@
             <form id="studentModalLoginForm" style="display: none;" onsubmit="event.preventDefault(); handleStudentModalLogin();">
                 <div class="role-notice-banner">
                     <i class="fa-solid fa-user-graduate"></i>
-                    <span>تخصيص دخول الطالب للاختبار الشفوي بالاسم والرقم الجامعي، والإيميل الجامعي اختياري.</span>
+                    <span>دخول سريع للطالب بالاسم والرقم الجامعي والمجموعة لبدء الاختبار الشفوي مباشرة.</span>
                 </div>
                 <div class="form-group">
-                    <label for="modalStudentName"><i class="fa-solid fa-user"></i> اسم الطالب</label>
-                    <input type="text" id="modalStudentName" autocomplete="name" placeholder="الاسم رباعيًا" required>
-                </div>
-                <div class="form-group">
-                    <label for="modalStudentEmail"><i class="fa-solid fa-envelope"></i> الإيميل الجامعي (اختياري)</label>
-                    <input type="email" id="modalStudentEmail" autocomplete="email" inputmode="email" placeholder="student@svu.edu.eg (اختياري)">
+                    <label for="modalStudentName"><i class="fa-solid fa-user"></i> اسم الطالب رباعيًا</label>
+                    <input type="text" id="modalStudentName" autocomplete="name" placeholder="اكتب اسمك رباعيًا" required>
                 </div>
                 <div class="form-group">
                     <label for="modalStudentUniId"><i class="fa-solid fa-id-badge"></i> الرقم الجامعي / الجلوس</label>
                     <input type="text" id="modalStudentUniId" inputmode="numeric" placeholder="مثال: 20261045" required>
                 </div>
                 <div class="form-group">
-                    <label for="modalStudentGroup"><i class="fa-solid fa-users"></i> الشعبة / المجموعة</label>
+                    <label for="modalStudentGroup"><i class="fa-solid fa-users"></i> المجموعة</label>
                     <select id="modalStudentGroup" required>
-                        <option value="">-- اختر المجموعة --</option>
+                        <option value="">-- اختر مجموعتك --</option>
                         <option value="مجموعة 1">مجموعة 1</option>
                         <option value="مجموعة 2">مجموعة 2</option>
                         <option value="مجموعة 3">مجموعة 3</option>
@@ -2467,11 +2335,11 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="modalStudentExamCode"><i class="fa-solid fa-key"></i> كود الاختبار الشفوي (خاص بمجموعتك)</label>
-                    <input type="text" id="modalStudentExamCode" inputmode="numeric" maxlength="6" placeholder="الكود الذي حدده عضو هيئة التدريس لمجموعتك" required>
+                    <label for="modalStudentExamCode"><i class="fa-solid fa-key"></i> كود الاختبار (الخاص بمجموعتك)</label>
+                    <input type="text" id="modalStudentExamCode" inputmode="numeric" maxlength="6" placeholder="أدخل كود الاختبار" required>
                 </div>
                 <button type="submit" id="studentModalSubmitBtn" class="btn-start">
-                    <span>دخول الطالب للاختبار الشفوي</span>
+                    <span>بدء الاختبار الشفوي الآن</span>
                     <i class="fa-solid fa-microphone"></i>
                 </button>
             </form>
@@ -2586,11 +2454,10 @@
             "9": "سؤال (9): وضّح كيف يحقق نموذج الصف المقلوب (Flipped Classroom) استثماراً أفضل لوقت المحاضرة الحضورية، مع ذكر مثال تطبيقي."
         };
 
-        // تحويل الأرقام العربية/الفارسية (٠-٩ / ۰-۹) إلى أرقام لاتينية حتى لا يتعطل توزيع السؤال أو التحقق من الكود
         function normalizeDigits(v) {
             return String(v ?? '')
-                .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
-                .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+                .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+                .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
         }
 
         function getOralQuestionsBank() {
@@ -2661,7 +2528,6 @@
             applyTheme(current === 'light' ? 'dark' : 'light');
         }
 
-        
         function openSeparatePage(event, pageName) {
             if (event) {
                 event.preventDefault();
@@ -2740,7 +2606,7 @@
         function recordOralIntegrityViolation(reason) {
             const ws = document.getElementById('oralExamWorkspace');
             if (!activeOralStudent || !ws || !ws.classList.contains('active')) return;
-            if (activeOralStudent.submitted) return; // لا تُسجَّل مخالفات بعد إرسال الإجابة
+            if (activeOralStudent.submitted) return;
             oralViolationsCount++;
             const eventItem = {
                 type: reason,
@@ -2756,7 +2622,7 @@
                 }));
             } catch (_storageError) {}
             const badge = document.getElementById('oralViolationBadge');
-            if (badge) badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> عدد مخالفات النزاهة: ${oralViolationsCount}`;
+            if (badge) badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> تنبيه نزاهة (${oralViolationsCount})`;
             sendOralIntegrityViolationToGoogle(eventItem);
             syncOralViolationToSupabase();
         }
@@ -2881,7 +2747,6 @@
             }
         }
 
-        // ===== منع الإرسال أكثر من مرة لكل طالب في كل اختبار =====
         function submissionFlagKey(examId, uid) {
             return 'taqyeem_submitted:' + String(examId || '') + ':' + normalizeDigits(uid || '').replace(/[^0-9]/g, '');
         }
@@ -2908,7 +2773,17 @@
                 return false;
             }
         }
-        const ALREADY_SUBMITTED_MSG = 'تم تسجيل إجابتك في هذا الاختبار مسبقًا، ولا يُسمح بالدخول أو الإرسال مرة ثانية. للاستفسار تواصل مع عضو هيئة التدريس.';
+        const ALREADY_SUBMITTED_MSG = 'تم تسجيل إجابتك في هذا الاختبار مسبقًا، ولا يُسمح بالدخول أو الإرسال مرة ثانية.';
+
+        function updateStudentStepPills(step) {
+            const p1 = document.getElementById('stepPill1');
+            const p2 = document.getElementById('stepPill2');
+            const p3 = document.getElementById('stepPill3');
+            if (!p1 || !p2 || !p3) return;
+            p1.className = 'student-step-pill ' + (step >= 2 ? 'done' : 'active');
+            p2.className = 'student-step-pill ' + (step >= 3 ? 'done' : (step === 2 ? 'active' : ''));
+            p3.className = 'student-step-pill ' + (step >= 3 ? 'active' : '');
+        }
 
         function launchOralWorkspace(studentObj) {
             if (hasLocalSubmissionFlag(studentObj.exam_id || studentObj.exam_code, studentObj.university_id)) {
@@ -2934,13 +2809,14 @@
                 oralInitPromise = initOralSupabaseSessionRecord(activeOralStudent);
             }
 
-            document.getElementById('oralStudentHeaderTitle').textContent = `جلسة الاختبار الشفوي — ${studentObj.name}`;
-            document.getElementById('oralStudentHeaderSub').textContent = `الرقم الجامعي: ${studentObj.university_id} | المجموعة: ${studentObj.group_name || 'عام'} | سؤال رقم (${lastDigit})`;
-            document.getElementById('oralQuestionBadge').innerHTML = `<i class="fa-solid fa-circle-question"></i><span>نموذج السؤال الشفوي رقم (${lastDigit})</span>`;
+            document.getElementById('oralStudentHeaderTitle').textContent = studentObj.name;
+            document.getElementById('oralStudentHeaderSub').textContent = `الرقم الجامعي: ${studentObj.university_id} | ${studentObj.group_name || 'عام'}`;
+            document.getElementById('oralQuestionBadge').innerHTML = `<i class="fa-solid fa-circle-question"></i><span>سؤالك الشفوي رقم (${lastDigit})</span>`;
             document.getElementById('oralQuestionText').textContent = qText;
-            document.getElementById('oralViolationBadge').innerHTML = `<i class="fa-solid fa-shield-halved"></i> عدد مخالفات النزاهة: 0`;
+            document.getElementById('oralViolationBadge').innerHTML = `<i class="fa-solid fa-shield-halved"></i> الاختبار مؤمّن`;
 
             resetOralRecorderUI();
+            updateStudentStepPills(1);
             document.getElementById('oralPledgeCheck').checked = false;
             document.getElementById('btnOralSubmit').disabled = true;
             const statusBanner = document.getElementById('oralStatusBanner');
@@ -2975,7 +2851,7 @@
 
             timerEl.textContent = formatOralSeconds(MAX_ORAL_SECONDS);
             timerEl.classList.remove('warning');
-            statusEl.textContent = 'جاهز للتسجيل — اضغط على «بدء التسجيل الصوتي»';
+            statusEl.textContent = 'اضغط على الزر الأحمر لبدء تسجيل إجابتك';
             statusEl.style.color = 'var(--petrol-main)';
             previewEl.style.display = 'none';
             if (previewEl.src && previewEl.src.startsWith('blob:')) URL.revokeObjectURL(previewEl.src);
@@ -2987,6 +2863,7 @@
             const pledgeEl = document.getElementById('oralPledgeCheck');
             if (pledgeEl) pledgeEl.disabled = false;
             if (oralTimerInterval) { clearInterval(oralTimerInterval); oralTimerInterval = null; }
+            updateStudentStepPills(1);
             updateOralSubmitButtonState();
         }
 
@@ -3003,7 +2880,6 @@
             const btnReset = document.getElementById('btnOralReset');
             const pledge = document.getElementById('oralPledgeCheck');
             const btnSubmit = document.getElementById('btnOralSubmit');
-            const uniInput = document.getElementById('studentUniversityId');
 
             ['studentUniversityId', 'modalStudentUniId', 'examCode', 'modalStudentExamCode'].forEach(id => {
                 const el = document.getElementById(id);
@@ -3021,7 +2897,7 @@
             if (btnRec) {
                 btnRec.addEventListener('click', async () => {
                     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                        notify('المتصفح الحالي لا يدعم التسجيل الصوتي المباشر، استخدم Chrome أو Edge أو Safari حديث');
+                        notify('المتصفح الحالي لا يدعم التسجيل الصوتي المباشر، استخدم Chrome أو Edge أو Safari');
                         return;
                     }
                     try {
@@ -3054,22 +2930,24 @@
                             preview.style.display = 'block';
 
                             const statusEl = document.getElementById('oralRecordStatus');
-                            statusEl.textContent = '✅ تم تسجيل صوتك بنجاح — استمع للمراجعة ثم اضغط إرسال';
+                            statusEl.textContent = '✅ تم التسجيل بنجاح — استمع لإجابتك ثم فعّل الإقرار واضغط إرسال';
                             statusEl.style.color = '#059669';
                             btnRec.disabled = true;
                             btnStop.disabled = true;
                             btnReset.style.display = 'inline-flex';
                             document.getElementById('oralTimerDisplay').classList.remove('warning');
+                            updateStudentStepPills(3);
                             updateOralSubmitButtonState();
                         };
 
                         oralMediaRecorder.start();
+                        updateStudentStepPills(2);
                         oralRemainingSeconds = MAX_ORAL_SECONDS;
                         const oralEndsAt = Date.now() + MAX_ORAL_SECONDS * 1000;
                         const timerEl = document.getElementById('oralTimerDisplay');
                         const statusEl = document.getElementById('oralRecordStatus');
                         timerEl.textContent = formatOralSeconds(oralRemainingSeconds);
-                        statusEl.textContent = '🔴 جارٍ التسجيل الآن... تحدّث بوضوح وبصوت مسموع';
+                        statusEl.textContent = '🔴 جارٍ التسجيل الآن... تحدّث بوضوح';
                         statusEl.style.color = '#DC2626';
 
                         btnRec.disabled = true;
@@ -3084,7 +2962,7 @@
                             if (oralRemainingSeconds <= 0) stopOralRecording();
                         }, 1000);
                     } catch (_err) {
-                        notify('تعذر الوصول إلى الميكروفون؛ يرجى السماح للمتصفح باستخدام الميكروفون');
+                        notify('يرجى السماح للمتصفح باستخدام الميكروفون لبدء التسجيل');
                     }
                 });
             }
@@ -3124,7 +3002,7 @@
             btnReset.disabled = true;
             statusBanner.className = 'oral-status-banner loading';
             statusBanner.style.display = 'block';
-            statusBanner.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-left:8px;"></i> جارٍ رفع التسجيل الصوتي إلى Google Drive وتوثيق بياناتك... لا تغلق الصفحة.';
+            statusBanner.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-left:8px;"></i> جارٍ إرسال إجابتك الصوتية وحفظها... لا تغلق الصفحة.';
 
             try {
                 if (await isAlreadySubmitted(activeOralStudent.exam_id || activeOralStudent.exam_code, activeOralStudent.university_id)) {
@@ -3189,7 +3067,6 @@
                         };
                         let saved = false;
                         if (activeOralStudent.db_record_id) {
-                            // تحديث السجل المبدئي بدل إنشاء سجل مكرر لنفس الطالب
                             const finalPayload = {
                                 violations: oralViolationsCount,
                                 duration_seconds: basePayload.duration_seconds,
@@ -3220,11 +3097,12 @@
                     markSubmittedLocally(activeOralStudent.exam_id || activeOralStudent.exam_code, activeOralStudent.university_id);
                     activeOralStudent.drive_url = result.fileUrl || '';
                     statusBanner.className = 'oral-status-banner success';
-                    statusBanner.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-left:6px;"></i> ${esc(result.message)} — تم حفظ التسجيل باسم: <strong>${esc(activeOralStudent.name)} (${esc(activeOralStudent.university_id)})</strong>`;
+                    statusBanner.innerHTML = `<div style="margin-bottom:10px;"><i class="fa-solid fa-circle-check" style="margin-left:6px;"></i> تم تسليم إجابتك الصوتية بنجاح باسم: <strong>${esc(activeOralStudent.name)} (${esc(activeOralStudent.university_id)})</strong></div>
+                        <button type="button" class="role-mini-btn secondary" onclick="closeOralWorkspace()"><i class="fa-solid fa-house"></i> العودة للصفحة الرئيسة</button>`;
                     document.getElementById('btnOralRecord').disabled = true;
                     document.getElementById('oralPledgeCheck').disabled = true;
                     btnReset.style.display = 'none';
-                    notify('تم رفع التسجيل الصوتي وحفظه في Google Drive بنجاح');
+                    notify('تم تسليم إجابتك بنجاح');
                 } else {
                     throw new Error(result.message || 'تعذر الحفظ في الخادم');
                 }
@@ -3238,7 +3116,7 @@
                     return;
                 }
                 statusBanner.className = 'oral-status-banner error';
-                statusBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="margin-left:6px;"></i> خطأ أثناء الرفع: ${esc(err.name === 'AbortError' ? 'انتهت مهلة الاتصال' : err.message)} — تأكد من الاتصال بالإنترنت وأعد المحاولة.`;
+                statusBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="margin-left:6px;"></i> تعذر الإرسال: ${esc(err.name === 'AbortError' ? 'انتهت مهلة الاتصال' : err.message)} — تأكد من الإنترنت واضغط إرسال مرة أخرى.`;
                 btnSubmit.disabled = false;
                 btnReset.disabled = false;
             }
@@ -3247,7 +3125,6 @@
         async function startOralExamSession() {
             const studentName = document.getElementById('studentFullName').value.trim();
             const universityId = normalizeDigits(document.getElementById('studentUniversityId').value).trim();
-            const studentEmail = document.getElementById('studentQuickEmail').value.trim();
             const groupName = document.getElementById('studentGroupSelect').value;
             const code = normalizeDigits(document.getElementById('examCode').value).trim();
             const btn = document.getElementById('startExamBtn');
@@ -3256,15 +3133,9 @@
                 notify('يرجى إدخال اسم الطالب والرقم الجامعي واختيار المجموعة');
                 return;
             }
-            if (studentEmail && !isValidOptionalEmail(studentEmail)) {
-                notify('صيغة الإيميل غير صحيحة، صحّحها أو اتركه فارغًا');
-                return;
-            }
 
             if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {
-                    notify('تعذر تفعيل ملء الشاشة تلقائيًا؛ استخدم زر F11 لإخفاء شريط المتصفح.');
-                });
+                document.documentElement.requestFullscreen().catch(() => {});
             }
 
             if (btn) btn.disabled = true;
@@ -3287,7 +3158,7 @@
             const rec = {
                 name: studentName,
                 university_id: universityId,
-                email: studentEmail,
+                email: '',
                 group_name: groupName,
                 exam_code: code,
                 exam_id: check.exam.id,
@@ -3299,7 +3170,7 @@
             currentUserRole = 'student';
             updateAuthUI(null, 'student');
             launchOralWorkspace(rec);
-            notify('مرحباً ' + studentName + '، تم تجهيز سؤالك الشفوي بنجاح');
+            notify('مرحباً ' + studentName + '، تم فتح سؤالك الشفوي');
         }
 
         function renderStandaloneSubpage(pageKey) {
@@ -3340,7 +3211,7 @@
                                 <div>
                                     <div class="icon-wrapper"><i class="fa-solid fa-chalkboard-user"></i></div>
                                     <h4>عضو هيئة تدريس</h4>
-                                    <p>تعديل بنك الأسئلة الشفوية الـ 10، جدولة الاختبارات، واستعراض التحليلات الإحصائية.</p>
+                                    <p>عرض وتعديل بنك الأسئلة الشفوية الـ 10، جدولة الاختبارات، وإعادة ضبط سجل النزاهة.</p>
                                 </div>
                                 <div class="card-footer-btn">
                                     <span>دخول عضو هيئة تدريس</span>
@@ -3351,7 +3222,7 @@
                                 <div>
                                     <div class="icon-wrapper"><i class="fa-solid fa-user-graduate"></i></div>
                                     <h4>طالب</h4>
-                                    <p>دخول الطالب بالاسم والرقم الجامعي (الإيميل الجامعي اختياري) لأداء الاختبار الشفوي الصوتي.</p>
+                                    <p>دخول الطالب بالاسم والرقم الجامعي والمجموعة لأداء الاختبار الشفوي الصوتي.</p>
                                 </div>
                                 <div class="card-footer-btn">
                                     <span>دخول الطالب للاختبار</span>
@@ -3371,7 +3242,7 @@
                                 <li><strong>عقد الاختبارات الشفوية الآمنة:</strong> تسجيل صوتي مباشر من المتصفح بحد أقصى 60 ثانية مع إيقاف آلي.</li>
                                 <li><strong>التوزيع الذكي للأسئلة (0–9):</strong> ربط سؤال كل طالب بخانة الآحاد في رقمه الجامعي تلقائياً.</li>
                                 <li><strong>التخزين السحابي في Google Drive:</strong> حفظ الملفات الصوتية بأسماء الطلاب وأرقامهم الجامعية وتوثيقها في Google Sheets.</li>
-                                <li><strong>الأمان وسجل النزاهة:</strong> رصد آلي لمحاولات مغادرة نافذة الاختبار أثناء التسجيل.</li>
+                                <li><strong>الأمان وسجل النزاهة:</strong> رصد آلي لمحاولات مغادرة نافذة الاختبار أثناء التسجيل مع إمكانية إعادة الضبط من لوحة المعلم.</li>
                             </ul>
                         </div>
                     `
@@ -3389,32 +3260,17 @@
                         </div>
                     `
                 },
-                'workflow': {
-                    title: 'الأدوات والخدمات وفق تسلسل سير العمل',
-                    icon: 'fa-solid fa-diagram-project',
-                    html: `
-                        <div class="spp-card">
-                            <h2><i class="fa-solid fa-diagram-project"></i> مراحل سير العمل في منظومة شفوى</h2>
-                            <ul class="spp-list">
-                                <li><strong>1. إعداد بنك الأسئلة الشفوية (0–9):</strong> صياغة 10 أسئلة متكافئة تقيس الفهم والتطبيق.</li>
-                                <li><strong>2. التسجيل الصوتي المؤقت (60 ثانية):</strong> تسجيل إجابة الطالب مباشرة من الهاتف أو الحاسوب.</li>
-                                <li><strong>3. الحفظ في Google Drive & Sheets:</strong> أرشفة تلقائية باسم الطالب ورقم جلوسه.</li>
-                                <li><strong>4. التقييم السريع بمعيار رباعي:</strong> الاستماع المباشر من الكشف ورصد الدرجة من 10.</li>
-                            </ul>
-                        </div>
-                    `
-                },
                 'quick-entry': {
                     title: 'دخول الطالب للاختبار الشفوي الآمن',
                     icon: 'fa-solid fa-microphone',
                     html: `
                         <div class="spp-card" style="max-width: 580px; margin: 0 auto;">
                             <h2><i class="fa-solid fa-user-graduate"></i> بوابة دخول الطالب للاختبار الشفوي</h2>
-                            <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;">أدخل بياناتك للانتقال مباشرة إلى واجهة التسجيل الصوتي في الصفحة الرئيسة.</p>
+                            <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;">انتقل إلى الصفحة الرئيسة لإدخال بياناتك وبدء التسجيل الصوتي مباشرة.</p>
                             <div style="margin-top: 1rem;">
                                 <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="btn-start" style="text-decoration: none;">
                                     <i class="fa-solid fa-microphone"></i>
-                                    <span>الانتقال إلى مسجل الاختبار الشفوي بالصفحة الرئيسة</span>
+                                    <span>الانتقال إلى واجهة الاختبار بالصفحة الرئيسة</span>
                                 </a>
                             </div>
                         </div>
@@ -3428,7 +3284,7 @@
                             <h2><i class="fa-solid fa-shield-halved"></i> منظومة الأمان والنزاهة الأكاديمية</h2>
                             <ul class="spp-list">
                                 <li>توثيق آلي لمحاولات مغادرة نافذة الاختبار أو تبديل التبويبات أثناء التسجيل.</li>
-                                <li>إقرار إلزامي بالأمانة العلمية وعدم القراءة الحرفية قبل تفعيل زر الرفع.</li>
+                                <li>إقرار إلزامي بالأمانة العلمية قبل إرسال الإجابة الصوتية.</li>
                                 <li>ربط مشفر مع Google Drive و Google Sheets و Supabase RLS.</li>
                             </ul>
                         </div>
@@ -3491,7 +3347,6 @@
                 }
             } catch (_e) {}
 
-            // عند تعذر قراءة الأدوار لا نثق إلا بدور سبق التحقق منه من الخادم في هذه الجلسة
             let storedRoles = [];
             try { storedRoles = JSON.parse(sessionStorage.getItem('taqyeem_user_roles') || '[]'); } catch (_e) {}
             const candidateRole = preferredRole || sessionStorage.getItem('taqyeem_user_role');
@@ -3659,7 +3514,7 @@
                 if (bannerText) {
                     bannerText.textContent = role === 'admin'
                         ? 'دخول مدير النظام من خلال الإدارة والمراقبة — صلاحيات كاملة لتخصيص أدوار وصلاحيات المنصة.'
-                        : 'دخول عضو هيئة التدريس — إدارة الأسئلة الشفوية وجدولة الاختبارات وتحليل النتائج.';
+                        : 'دخول عضو هيئة التدريس — عرض وتعديل أسئلة الشفوي وجدولة الاختبارات وإدارة سجل النزاهة.';
                 }
             }
         }
@@ -3736,17 +3591,12 @@
 
         async function handleStudentModalLogin() {
             const studentName = document.getElementById('modalStudentName').value.trim();
-            const studentEmail = document.getElementById('modalStudentEmail').value.trim();
             const universityId = normalizeDigits(document.getElementById('modalStudentUniId').value).trim();
             const groupName = document.getElementById('modalStudentGroup').value;
             const examCodeVal = normalizeDigits(document.getElementById('modalStudentExamCode').value).trim();
 
             if (!studentName || !universityId || !groupName) {
                 notify('يرجى إدخال اسم الطالب والرقم الجامعي واختيار المجموعة');
-                return;
-            }
-            if (studentEmail && !isValidOptionalEmail(studentEmail)) {
-                notify('صيغة الإيميل غير صحيحة، صحّحها أو اتركه فارغًا');
                 return;
             }
 
@@ -3768,7 +3618,7 @@
             const rec = {
                 name: studentName,
                 university_id: universityId,
-                email: studentEmail,
+                email: '',
                 group_name: groupName,
                 exam_code: examCodeVal,
                 exam_id: check.exam.id,
@@ -3798,7 +3648,7 @@
             },
             faculty: {
                 title: 'لوحة عضو هيئة تدريس — إدارة الاختبار الشفوي',
-                subtitle: 'تعديل بنك الأسئلة الشفوية الـ 10، إدارة الاختبارات، ومتابعة النتائج',
+                subtitle: 'عرض وتعديل جميع أسئلة الشفوي الـ 10، إدارة الاختبارات، وضبط سجل النزاهة',
                 icon: 'fa-solid fa-chalkboard-user',
                 kpis: [
                     { label: 'بنك الأسئلة الشفوية', value: '10 نماذج (0–9)' },
@@ -4038,7 +3888,23 @@
             }
         }
 
-                function focusOralQuestionEdit(k) {
+        function toggleOralQuestionsPanel() {
+            const panel = document.getElementById('oralQuestionsEditorPanel');
+            const btnLabel = document.getElementById('toggleOralQuestionsBtnText');
+            if (!panel) return;
+            const isHidden = panel.style.display === 'none' || !panel.style.display;
+            panel.style.display = isHidden ? 'block' : 'none';
+            if (btnLabel) {
+                btnLabel.textContent = isHidden
+                    ? 'إخفاء بنك أسئلة الشفوي (0–9)'
+                    : 'عرض وتعديل جميع أسئلة الشفوي (0–9)';
+            }
+            if (isHidden) {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function focusOralQuestionEdit(k) {
             const input = document.getElementById('oralQInput_' + k);
             if (!input) return;
             input.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4046,8 +3912,8 @@
             input.select();
             const prevOutline = input.style.outline;
             const prevBg = input.style.backgroundColor;
-            input.style.outline = '2px solid var(--petrol-dark, #0f766e)';
-            input.style.backgroundColor = '#f0fdfa';
+            input.style.outline = '2.5px solid var(--petrol-light)';
+            input.style.backgroundColor = 'var(--petrol-soft)';
             setTimeout(() => {
                 input.style.outline = prevOutline;
                 input.style.backgroundColor = prevBg;
@@ -4062,7 +3928,7 @@
             const defaultVal = DEFAULT_ORAL_QUESTIONS[key] || '';
             const msg = currentVal && currentVal !== defaultVal
                 ? `هل تريد حذف السؤال المخصص للمجموعة (${key}) واستعادة النص الافتراضي؟`
-                : `هل تريد حذف/إعادة ضبط سؤال المجموعة (${key}) إلى النص الافتراضي؟`;
+                : `هل تريد إعادة ضبط سؤال المجموعة (${key}) إلى النص الافتراضي؟`;
             if (!confirm(msg)) return;
 
             const bank = getOralQuestionsBank();
@@ -4080,7 +3946,7 @@
             if (input) {
                 input.value = defaultVal;
             }
-            notify(`تم حذف/إعادة ضبط سؤال المجموعة (${key})`);
+            notify(`تمت استعادة سؤال المجموعة (${key})`);
         }
 
         function oralQuestionsEditorHTML() {
@@ -4088,25 +3954,28 @@
             const rows = Object.keys(bank).map(k => `
                 <div class="settings-field" style="grid-column: 1 / -1;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                        <label for="oralQInput_${k}" style="margin-bottom:0;">سؤال المجموعة المنتهي رقمها بـ (${k})</label>
+                        <label for="oralQInput_${k}" style="margin-bottom:0;">
+                            <span class="rpt-badge" style="margin-left:6px;">سؤال (${k})</span>
+                            للطلاب المنتهي رقمهم الجامعي بـ (${k})
+                        </label>
                         <div style="display:flex;gap:6px;align-items:center;">
                             <button type="button" class="role-mini-btn secondary" style="padding:4px 10px;font-size:.76rem;" onclick="focusOralQuestionEdit('${k}')">
                                 <i class="fa-solid fa-pen-to-square"></i> تعديل
                             </button>
-                            <button type="button" class="role-mini-btn secondary" style="padding:4px 10px;font-size:.76rem;color:#DC2626;border-color:#fca5a5;" onclick="deleteOralQuestionSlot('${k}')">
-                                <i class="fa-solid fa-trash"></i> حذف
+                            <button type="button" class="role-mini-btn danger" style="padding:4px 10px;font-size:.76rem;" onclick="deleteOralQuestionSlot('${k}')">
+                                <i class="fa-solid fa-rotate-left"></i> افتراضي
                             </button>
                         </div>
                     </div>
-                    <input type="text" id="oralQInput_${k}" value="${esc(bank[k])}">
+                    <textarea id="oralQInput_${k}" rows="2">${esc(bank[k])}</textarea>
                 </div>
             `).join('');
 
             return `
-                <div class="exam-settings-box" style="grid-column: 1 / -1;">
-                    <h4><i class="fa-solid fa-microphone-lines"></i> تخصيص بنك الأسئلة الشفوية العشرة (0 إلى 9)</h4>
-                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي، وتُحفظ التسجيلات الصوتية مباشرة في مجلد Google Drive. يمكنك تعديل أو حذف أي سؤال ثم الضغط على حفظ التعديلات.
+                <div id="oralQuestionsEditorPanel" class="exam-settings-box" style="grid-column: 1 / -1; display: none;">
+                    <h4><i class="fa-solid fa-list-check"></i> بنك أسئلة الاختبار الشفوي الكامل (من 0 إلى 9)</h4>
+                    <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px;">
+                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي. عدّل نص أي سؤال ثم اضغط على <strong>«حفظ جميع التعديلات»</strong>.
                     </p>
                     <div class="settings-grid">
                         ${rows}
@@ -4114,11 +3983,15 @@
                     <div class="rpt-actions">
                         <button type="button" class="role-mini-btn" onclick="saveEditedOralQuestions()">
                             <i class="fa-solid fa-floppy-disk"></i>
-                            <span>حفظ تعديلات الأسئلة الشفوية</span>
+                            <span>حفظ جميع التعديلات</span>
                         </button>
                         <button type="button" class="role-mini-btn secondary" onclick="resetDefaultOralQuestions()">
                             <i class="fa-solid fa-rotate-left"></i>
-                            <span>استعادة الأسئلة الافتراضية</span>
+                            <span>استعادة جميع الأسئلة الافتراضية</span>
+                        </button>
+                        <button type="button" class="role-mini-btn secondary" onclick="toggleOralQuestionsPanel()">
+                            <i class="fa-solid fa-eye-slash"></i>
+                            <span>إغلاق المحرر</span>
                         </button>
                     </div>
                 </div>
@@ -4133,11 +4006,11 @@
                 updated[key] = val || DEFAULT_ORAL_QUESTIONS[key];
             }
             saveOralQuestionsBank(updated);
-            notify('تم حفظ بنك الأسئلة الشفوية الـ 10 بنجاح');
+            notify('تم حفظ جميع تعديلات أسئلة الشفوي (0–9) بنجاح');
         }
 
         function resetDefaultOralQuestions() {
-            if (!confirm('هل تريد استعادة نصوص الأسئلة الشفوية الافتراضية؟')) return;
+            if (!confirm('هل تريد استعادة نصوص الأسئلة الشفوية الافتراضية العشرة؟')) return;
             localStorage.removeItem('taqyeem_oral_questions_bank');
             for (let i = 0; i <= 9; i++) {
                 const key = String(i);
@@ -4147,7 +4020,7 @@
             notify('تمت استعادة الأسئلة الشفوية الافتراضية');
         }
 
-async function loadFacultyExamsList() {
+        async function loadFacultyExamsList() {
             const listEl = document.getElementById('facultyExamsList');
             if (!listEl) return;
             listEl.innerHTML = '<li><span>جاري تحميل الاختبارات من جدول exams...</span><i class="fa-solid fa-spinner fa-spin"></i></li>';
@@ -4189,7 +4062,7 @@ async function loadFacultyExamsList() {
             const submitBtn = document.getElementById('facultyCreateExamBtn');
 
             const title = (titleInput?.value || '').trim();
-            const examCode = (codeInput?.value || '').trim();
+            const examCode = normalizeDigits(codeInput?.value || '').trim();
             const isActive = (activeSelect?.value || 'true') === 'true';
             const groupName = groupSelect?.value || '';
 
@@ -4302,6 +4175,7 @@ async function loadFacultyExamsList() {
         }
 
         window._lastIntegrityRecords = [];
+        window._integrityOnlyFlagged = false;
 
         function normalizeIntegrityRecord(r) {
             const rawAnswers = (r && typeof r.answers === 'object' && r.answers !== null) ? r.answers : {};
@@ -4337,6 +4211,119 @@ async function loadFacultyExamsList() {
                 _violationCount: count,
                 _violationEvents: events
             };
+        }
+
+        function renderIntegrityTableRows(records) {
+            const rowsEl = document.getElementById('facultyIntegrityRows');
+            if (!rowsEl) return;
+
+            const filtered = window._integrityOnlyFlagged
+                ? records.filter(r => r._violationCount > 0)
+                : records;
+
+            if (!filtered.length) {
+                rowsEl.innerHTML = `<tr><td colspan="4">${window._integrityOnlyFlagged ? 'لا توجد مخالفات مسجلة حالياً — سجل النزاهة نظيف.' : 'لا توجد سجلات اختبار مسجلة بعد.'}</td></tr>`;
+                return;
+            }
+
+            rowsEl.innerHTML = filtered.map(r => {
+                const count = r._violationCount;
+                const events = r._violationEvents;
+                const details = events.length
+                    ? events.map(e => {
+                        const parsedDate = e.occurredAt ? new Date(e.occurredAt) : null;
+                        const timeLabel = parsedDate && !Number.isNaN(parsedDate.getTime())
+                            ? ` — <small style="color:var(--text-muted)">${esc(parsedDate.toLocaleString('ar-EG'))}</small>`
+                            : (e.occurredAt ? ` — <small style="color:var(--text-muted)">${esc(String(e.occurredAt))}</small>` : '');
+                        return `<div><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;margin-left:4px"></i>${esc(e.type)}${timeLabel}</div>`;
+                    }).join('')
+                    : (count > 0 ? 'تم تسجيل العدد؛ تفاصيل الأحداث غير متاحة' : '<span style="color:#059669"><i class="fa-solid fa-circle-check" style="margin-left:4px"></i>سجل نزيه (0 مخالفات)</span>');
+                return `<tr>
+                    <td><strong>${esc(r.student_name || '—')}</strong></td>
+                    <td><code>${esc(r.university_id || '—')}</code></td>
+                    <td><strong style="color:${count > 0 ? '#DC2626' : '#059669'}">${count}</strong></td>
+                    <td style="white-space:normal;min-width:200px">${details}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function toggleIntegrityFilter() {
+            window._integrityOnlyFlagged = !window._integrityOnlyFlagged;
+            const btn = document.getElementById('facultyIntegrityFilterBtn');
+            if (btn) {
+                btn.innerHTML = window._integrityOnlyFlagged
+                    ? '<i class="fa-solid fa-list"></i> عرض جميع الطلاب'
+                    : '<i class="fa-solid fa-filter"></i> المخالفات فقط';
+            }
+            renderIntegrityTableRows(window._lastIntegrityRecords || []);
+        }
+
+        async function resetAllIntegrityViolations() {
+            if (!window.confirm('هل أنت متأكد من إعادة ضبط وتصفير جميع مخالفات النزاهة المسجلة للطلاب؟')) return;
+            if (!window.confirm('تأكيد نهائي: سيتم تصفير عدادات المخالفات وتفاصيلها في سجل النزاهة. هل تريد المتابعة؟')) return;
+
+            const btn = document.getElementById('facultyResetIntegrityBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ إعادة الضبط...';
+            }
+
+            try {
+                oralViolationsCount = 0;
+                oralViolationEvents = [];
+                try {
+                    sessionStorage.removeItem('taqyeem_oral_violation_events');
+                } catch (_e) {}
+
+                const { data: rows, error: fetchErr } = await supabaseClient
+                    .from('exam_results')
+                    .select('id, violations, answers')
+                    .limit(1000);
+
+                if (fetchErr) throw fetchErr;
+
+                if (Array.isArray(rows) && rows.length > 0) {
+                    for (const row of rows) {
+                        const existingAnswers = (row && typeof row.answers === 'object' && row.answers !== null)
+                            ? { ...row.answers }
+                            : {};
+                        existingAnswers.violation_count = 0;
+                        existingAnswers.violation_events = [];
+                        delete existingAnswers.violation_details;
+
+                        await supabaseClient
+                            .from('exam_results')
+                            .update({
+                                violations: 0,
+                                answers: existingAnswers
+                            })
+                            .eq('id', row.id);
+                    }
+                }
+
+                try {
+                    fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'reset_violations',
+                            type: 'resetViolations',
+                            resetAt: new Date().toISOString()
+                        })
+                    }).catch(() => {});
+                } catch (_gsErr) {}
+
+                notify('تمت إعادة ضبط المخالفات وتصفير سجل النزاهة بنجاح');
+                await loadFacultyIntegrityReport({ forceSheets: false });
+            } catch (err) {
+                notify('تعذر إعادة ضبط المخالفات: ' + (err?.message || 'خطأ غير متوقع'));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> إعادة ضبط المخالفات وسجل النزاهة';
+                }
+            }
         }
 
         async function fetchGoogleSheetIntegrityRows() {
@@ -4515,7 +4502,7 @@ async function loadFacultyExamsList() {
                         setText('facultyIntegrityTotal', 0);
                         setText('facultyIntegrityStudents', 0);
                         setText('facultyIntegrityFlagged', 0);
-                        rowsEl.innerHTML = '<tr><td colspan="4">لم يتم العثور على سجلات في Google Sheets أو تأكد من نشر Web App بصلاحية Anyone.</td></tr>';
+                        rowsEl.innerHTML = '<tr><td colspan="4">لم يتم العثور على سجلات في Google Sheets.</td></tr>';
                         notify('لم يتم العثور على سجلات من Google Sheets');
                         return;
                     }
@@ -4555,7 +4542,6 @@ async function loadFacultyExamsList() {
                     records = (data || []).map(normalizeIntegrityRecord);
                 }
 
-                // Also merge active session violations if not yet reflected in fetched records
                 try {
                     const savedSessionRaw = sessionStorage.getItem('taqyeem_oral_violation_events');
                     if (savedSessionRaw) {
@@ -4591,30 +4577,7 @@ async function loadFacultyExamsList() {
                 setText('facultyIntegrityStudents', uniqueStudents.size);
                 setText('facultyIntegrityFlagged', flagged.length);
 
-                if (!records.length) {
-                    rowsEl.innerHTML = '<tr><td colspan="4">لا توجد نتائج اختبار مسجلة بعد.</td></tr>';
-                    return;
-                }
-
-                rowsEl.innerHTML = records.map(r => {
-                    const count = r._violationCount;
-                    const events = r._violationEvents;
-                    const details = events.length
-                        ? events.map(e => {
-                            const parsedDate = e.occurredAt ? new Date(e.occurredAt) : null;
-                            const timeLabel = parsedDate && !Number.isNaN(parsedDate.getTime())
-                                ? ` — <small style="color:var(--text-muted)">${esc(parsedDate.toLocaleString('ar-EG'))}</small>`
-                                : (e.occurredAt ? ` — <small style="color:var(--text-muted)">${esc(String(e.occurredAt))}</small>` : '');
-                            return `<div><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;margin-left:4px"></i>${esc(e.type)}${timeLabel}</div>`;
-                        }).join('')
-                        : (count > 0 ? 'تم تسجيل العدد؛ تفاصيل الأحداث غير متاحة في هذا السجل' : '<span style="color:#059669">لا توجد مخالفات</span>');
-                    return `<tr>
-                        <td>${esc(r.student_name || '—')}</td>
-                        <td><code>${esc(r.university_id || '—')}</code></td>
-                        <td><strong style="color:${count > 0 ? '#DC2626' : '#059669'}">${count}</strong></td>
-                        <td style="white-space:normal;min-width:200px">${details}</td>
-                    </tr>`;
-                }).join('');
+                renderIntegrityTableRows(records);
             } catch (err) {
                 setSource('تعذر التحميل');
                 setText('facultyIntegrityTotal', '—');
@@ -4650,7 +4613,8 @@ async function loadFacultyExamsList() {
                 ].map(v => `"${String(v).replace(/"/g, '""')}"`);
                 csvRows.push(row.join(','));
             });
-            const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['﻿' + csvRows.join('
+')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -4694,6 +4658,17 @@ async function loadFacultyExamsList() {
 
             if (role === 'admin') {
                 workspaceEl.innerHTML = `
+                    <div class="role-box" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <h4 style="margin-bottom:2px;"><i class="fa-solid fa-list-ol"></i> بنك أسئلة الاختبار الشفوي (0 إلى 9)</h4>
+                            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">استعراض وتعديل الأسئلة العشرة الموزعة على الطلاب حسب خانة الآحاد بالرقم الجامعي</span>
+                        </div>
+                        <button type="button" class="role-mini-btn questions-toggle-btn" onclick="toggleOralQuestionsPanel()">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span id="toggleOralQuestionsBtnText">عرض وتعديل جميع أسئلة الشفوي (0–9)</span>
+                        </button>
+                    </div>
+                    ${oralQuestionsEditorHTML()}
                     <div class="role-box">
                         <h4><i class="fa-solid fa-user-shield"></i> سجلات الأدوار والصلاحيات (user_roles)</h4>
                         <ul class="role-list" id="adminRolesList"></ul>
@@ -4727,6 +4702,17 @@ async function loadFacultyExamsList() {
                 loadAdminRolesOverview();
             } else if (role === 'faculty') {
                 workspaceEl.innerHTML = `
+                    <div class="role-box" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-right: 4px solid var(--petrol-light);">
+                        <div>
+                            <h4 style="margin-bottom:2px;"><i class="fa-solid fa-list-ol"></i> إدارة بنك أسئلة الاختبار الشفوي (0 إلى 9)</h4>
+                            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">عرض وتعديل جميع الأسئلة العشرة المخصصة للطلاب حسب الرقم الجامعي</span>
+                        </div>
+                        <button type="button" class="role-mini-btn questions-toggle-btn" onclick="toggleOralQuestionsPanel()">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span id="toggleOralQuestionsBtnText">عرض وتعديل جميع أسئلة الشفوي (0–9)</span>
+                        </button>
+                    </div>
+                    ${oralQuestionsEditorHTML()}
                     <div class="role-box">
                         <h4><i class="fa-solid fa-file-circle-check"></i> الاختبارات المسجلة في النظام (exams)</h4>
                         <ul class="role-list" id="facultyExamsList"></ul>
@@ -4754,7 +4740,13 @@ async function loadFacultyExamsList() {
                         </form>
                     </div>
                     <div class="role-box" style="grid-column: 1 / -1;">
-                        <h4><i class="fa-solid fa-shield-halved"></i> سجل مخالفات النزاهة الأكاديمية للطلاب</h4>
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.85rem;">
+                            <h4 style="margin-bottom:0;"><i class="fa-solid fa-shield-halved"></i> سجل مخالفات النزاهة الأكاديمية للطلاب</h4>
+                            <button type="button" id="facultyResetIntegrityBtn" class="role-mini-btn danger" onclick="resetAllIntegrityViolations()">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>إعادة ضبط المخالفات وسجل النزاهة</span>
+                            </button>
+                        </div>
                         <div class="role-kpis" style="margin: 0 0 12px;">
                             <div class="role-kpi-card"><span>إجمالي المخالفات المسجلة</span><strong id="facultyIntegrityTotal">—</strong></div>
                             <div class="role-kpi-card"><span>عدد سجلات الطلاب</span><strong id="facultyIntegrityStudents">—</strong></div>
@@ -4771,10 +4763,10 @@ async function loadFacultyExamsList() {
                         </div>
                         <div class="rpt-actions">
                             <button type="button" class="role-mini-btn" onclick="loadFacultyIntegrityReport({ forceSheets: false })"><i class="fa-solid fa-rotate"></i> تحديث سجل النزاهة</button>
+                            <button type="button" id="facultyIntegrityFilterBtn" class="role-mini-btn secondary" onclick="toggleIntegrityFilter()"><i class="fa-solid fa-filter"></i> المخالفات فقط</button>
                             <button type="button" class="role-mini-btn secondary" onclick="loadFacultyIntegrityReport({ forceSheets: true })"><i class="fa-solid fa-table"></i> جلب / مزامنة من Google Sheets</button>
                             <button type="button" class="role-mini-btn secondary" onclick="exportIntegrityReportCSV()"><i class="fa-solid fa-file-excel"></i> تصدير سجل النزاهة (Excel / CSV)</button>
                         </div>
-                        <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">يعرض هذا التقرير المخالفات المحفوظة في جدول exam_results بقاعدة البيانات. ويُرسل عدد المخالفات وتفاصيلها أيضًا مع بيانات التسجيل إلى Google Apps Script.</p>
                     </div>
                 `;
                 loadFacultyExamsList();
@@ -4786,19 +4778,18 @@ async function loadFacultyExamsList() {
                         <h4><i class="fa-solid fa-id-card"></i> بيانات الطالب المعتمدة للاختبار الشفوي</h4>
                         <ul class="role-list">
                             <li><span>اسم الطالب</span><strong>${esc(st.name || '---')}</strong></li>
-                            <li><span>الإيميل الجامعي (اختياري)</span><code>${esc(st.email || 'غير مُدخل')}</code></li>
                             <li><span>الرقم الجامعي</span><code>${esc(st.university_id || '---')}</code></li>
-                            <li><span>المجموعة / الشعبة</span><code>${esc(st.group_name || '---')}</code></li>
+                            <li><span>المجموعة</span><code>${esc(st.group_name || '---')}</code></li>
                         </ul>
                     </div>
                     <div class="role-box">
-                        <h4><i class="fa-solid fa-microphone-lines"></i> حالة التسجيل وضوابط النزاهة</h4>
+                        <h4><i class="fa-solid fa-microphone-lines"></i> بدء الاختبار الشفوي</h4>
                         <ul class="role-list">
-                            <li><span>الحفظ السحابي التلقائي في Google Drive</span><i class="fa-brands fa-google-drive" style="color: var(--petrol-light);"></i></li>
-                            <li><span>تفعيل بيئة الأمان ومنع تبديل النوافذ</span><i class="fa-solid fa-shield-halved" style="color: var(--petrol-light);"></i></li>
+                            <li><span>الحفظ التلقائي في Google Drive</span><i class="fa-brands fa-google-drive" style="color: var(--petrol-light);"></i></li>
+                            <li><span>الزمن المتاح للإجابة الصوتية: 60 ثانية</span><i class="fa-solid fa-stopwatch" style="color: var(--petrol-light);"></i></li>
                         </ul>
                         <div style="margin-top: 10px;">
-                            <button type="button" class="role-mini-btn" onclick="launchOralWorkspace(${jsArgJson(st)})"><i class="fa-solid fa-microphone"></i> فتح مسجل الاختبار الشفوي</button>
+                            <button type="button" class="role-mini-btn" onclick="launchOralWorkspace(${jsArgJson(st)})"><i class="fa-solid fa-microphone"></i> فتح واجهة الاختبار الشفوي</button>
                         </div>
                     </div>
                 `;
@@ -4848,7 +4839,6 @@ async function loadFacultyExamsList() {
             }
         }
 
-        function isValidOptionalEmail(v) { return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
         function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
         function jsArg(v) { return esc(JSON.stringify(String(v ?? ''))); }
         function jsArgJson(obj) { return esc(JSON.stringify(obj || {})); }
