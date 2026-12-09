@@ -1810,10 +1810,6 @@
                     <i class="fa-solid fa-house"></i>
                     <span>الصفحة الرئيسة</span>
                 </a>
-                <a href="?page=question-bank" target="_blank" rel="noopener noreferrer" class="nav-pill">
-                    <i class="fa-solid fa-database"></i>
-                    <span>بنك الأسئلة الشفوية</span>
-                </a>
                 <button type="button" class="nav-pill theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي والنهاري">
                     <i class="fa-solid fa-moon" id="themeIcon"></i>
                     <span id="themeLabel">الوضع الليلي</span>
@@ -1984,19 +1980,6 @@
                 </a>
             </div>
 
-            <div class="activity-card" id="question-bank">
-                <div>
-                    <div class="activity-head">
-                        <div class="activity-icon"><i class="fa-solid fa-photo-film"></i></div>
-                        <h4>بنوك الأسئلة الشفوية التفاعلية</h4>
-                    </div>
-                    <p>إدارة 10 نماذج أسئلة متكافئة (من 0 إلى 9) قابلة للتعديل الفوري والربط مع المقرر.</p>
-                </div>
-                <a href="?page=workflow" target="_blank" rel="noopener noreferrer" class="activity-link">
-                    <span><i class="fa-solid fa-database"></i> استكشف بنك الأسئلة</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-            </div>
 
             <div class="activity-card">
                 <div>
@@ -2036,19 +2019,6 @@
         </div>
 
         <div class="grid-4">
-            <a href="?page=tool-question-bank" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
-                <div class="tool-top">
-                    <div class="tool-icon"><i class="fa-solid fa-database"></i></div>
-                    <div class="tool-info">
-                        <h5>1. بنك الأسئلة الشفوية (0–9)</h5>
-                        <p>تخصيص 10 أسئلة سيناريو متكافئة تُوزع تلقائياً على الطلاب لمنع التشابه.</p>
-                    </div>
-                </div>
-                <div class="tool-action-label">
-                    <span><i class="fa-solid fa-folder-plus"></i> إدارة بنك الأسئلة</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </div>
-            </a>
 
             <a href="?page=tool-scheduling" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
                 <div class="tool-top">
@@ -2496,6 +2466,7 @@
             const badge = document.getElementById('oralViolationBadge');
             if (badge) badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i> عدد مخالفات النزاهة: ${oralViolationsCount}`;
             sendOralIntegrityViolationToGoogle(eventItem);
+            syncOralViolationToSupabase();
         }
 
         document.addEventListener('visibilitychange', () => {
@@ -2514,6 +2485,85 @@
             return `${m}:${s}`;
         }
 
+        async function initOralSupabaseSessionRecord(studentObj) {
+            if (!studentObj) return null;
+            try {
+                const basePayload = {
+                    exam_id: studentObj.exam_id ? String(studentObj.exam_id) : null,
+                    student_name: studentObj.name,
+                    university_id: studentObj.university_id,
+                    violations: 0,
+                    duration_seconds: 0,
+                    answers: {
+                        oral_question: studentObj.questionNum,
+                        session_status: 'in_progress',
+                        group_name: studentObj.group_name || '',
+                        violation_count: 0,
+                        violation_events: []
+                    }
+                };
+                const fullPayload = {
+                    ...basePayload,
+                    student_email: studentObj.email || null,
+                    score: 0,
+                    total_points: 10,
+                    percentage: 0
+                };
+                let { data, error } = await supabaseClient.from('exam_results').insert(fullPayload).select('id').single();
+                if (error) {
+                    const fallback = await supabaseClient.from('exam_results').insert(basePayload).select('id').single();
+                    data = fallback.data;
+                }
+                if (data && data.id && activeOralStudent) {
+                    activeOralStudent.db_record_id = data.id;
+                    try {
+                        const saved = JSON.parse(sessionStorage.getItem('taqyeem_student_session') || '{}');
+                        saved.db_record_id = data.id;
+                        sessionStorage.setItem('taqyeem_student_session', JSON.stringify(saved));
+                    } catch (_e) {}
+                }
+                return data?.id || null;
+            } catch (err) {
+                console.warn('تعذر إنشاء السجل المبدئي في Supabase:', err);
+                return null;
+            }
+        }
+
+        async function syncOralViolationToSupabase() {
+            if (!activeOralStudent) return;
+            const updatedAnswers = {
+                oral_question: activeOralStudent.questionNum,
+                session_status: 'in_progress',
+                group_name: activeOralStudent.group_name || '',
+                violation_count: oralViolationsCount,
+                violation_events: oralViolationEvents
+            };
+            try {
+                if (activeOralStudent.db_record_id) {
+                    await supabaseClient
+                        .from('exam_results')
+                        .update({
+                            violations: oralViolationsCount,
+                            answers: updatedAnswers
+                        })
+                        .eq('id', activeOralStudent.db_record_id);
+                } else {
+                    const newId = await initOralSupabaseSessionRecord(activeOralStudent);
+                    if (newId) {
+                        await supabaseClient
+                            .from('exam_results')
+                            .update({
+                                violations: oralViolationsCount,
+                                answers: updatedAnswers
+                            })
+                            .eq('id', newId);
+                    }
+                }
+            } catch (err) {
+                console.warn('تعذر مزامنة مخالفة النزاهة مع Supabase:', err);
+            }
+        }
+
         function launchOralWorkspace(studentObj) {
             const bank = getOralQuestionsBank();
             const cleanId = String(studentObj.university_id || '').replace(/[^0-9]/g, '') || '0';
@@ -2523,11 +2573,15 @@
             activeOralStudent = {
                 ...studentObj,
                 questionNum: lastDigit,
-                questionText: qText
+                questionText: qText,
+                db_record_id: studentObj.db_record_id || null
             };
             oralViolationsCount = 0;
             oralViolationEvents = [];
             try { sessionStorage.removeItem('taqyeem_oral_violation_events'); } catch (_storageError) {}
+            if (!activeOralStudent.db_record_id) {
+                initOralSupabaseSessionRecord(activeOralStudent);
+            }
 
             document.getElementById('oralStudentHeaderTitle').textContent = `جلسة الاختبار الشفوي — ${studentObj.name}`;
             document.getElementById('oralStudentHeaderSub').textContent = `الرقم الجامعي: ${studentObj.university_id} | المجموعة: ${studentObj.group_name || 'عام'} | سؤال رقم (${lastDigit})`;
@@ -3981,7 +4035,6 @@
                         </ul>
                     </div>
                 `;
-                workspaceEl.insertAdjacentHTML('beforeend', oralQuestionsEditorHTML());
                 loadAdminRolesOverview();
             } else if (role === 'faculty') {
                 workspaceEl.innerHTML = `
@@ -4031,7 +4084,6 @@
                         <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">يعرض هذا التقرير المخالفات المحفوظة في جدول exam_results بقاعدة البيانات. ويُرسل عدد المخالفات وتفاصيلها أيضًا مع بيانات التسجيل إلى Google Apps Script.</p>
                     </div>
                 `;
-                workspaceEl.insertAdjacentHTML('beforeend', oralQuestionsEditorHTML());
                 loadFacultyExamsList();
                 loadFacultyIntegrityReport();
             } else {
