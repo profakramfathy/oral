@@ -2568,7 +2568,7 @@
     </div>
 
     <script>
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMxyPblldzDLf_tqIDDW5m1h5Y_jWUYi1nyO9gmkFA0Rq3_0Br6xtzy0pVfincqHuP/exec';
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGRHUvW9I3HA4kbaMFW_vP_zct1ibhFk55Jj8NZZKzTV9DkQJFwZKoqK_ZVohDRE6s/exec';
         const SUPABASE_URL = 'https://qepuwvvbezxpwdmwcdgg.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlcHV3dnZiZXp4cHdkbXdjZGdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzE5MDIsImV4cCI6MjExMTgwNzkwMn0.yL8BR6CcOQh5jeUMW0tz3WkOW49x3RLSIYobTV7Llbc';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -4347,20 +4347,38 @@ async function loadFacultyExamsList() {
                     method: 'GET',
                     cache: 'no-store'
                 });
-                if (!res.ok) return [];
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
                 const json = await res.json();
                 const rows = Array.isArray(json)
                     ? json
                     : (Array.isArray(json?.records) ? json.records : (Array.isArray(json?.data) ? json.data : (Array.isArray(json?.rows) ? json.rows : [])));
+
                 return rows.map((row, idx) => {
-                    const name = row.student_name || row.studentName || row['الاسم الرباعي'] || row['اسم الطالب'] || '';
-                    const uniId = row.university_id || row.studentId || row.universityId || row['رقم الجلوس / الكود'] || row['الرقم الجامعي'] || '';
+                    const name = String(
+                        row.student_name || row.studentName || row['الاسم الرباعي'] || row['الاسم الثلاثي'] || row['اسم الطالب'] || ''
+                    ).trim();
+                    const uniId = normalizeDigits(String(
+                        row.university_id || row.studentId || row.universityId || row['رقم الجلوس / الكود'] || row['الرقم الجامعي'] || ''
+                    )).trim();
+                    const groupName = String(
+                        row.group_name || row.groupName || row['الشعبة / المجموعة'] || row['المجموعة'] || ''
+                    ).trim();
+                    const examId = String(
+                        row.exam_id || row.examId || row['رقم الاختبار'] || ''
+                    ).trim();
                     const rawEvents = Array.isArray(row.violation_events)
                         ? row.violation_events
                         : (Array.isArray(row.violationEvents) ? row.violationEvents : []);
-                    const vDetailsStr = String(row.violationDetails || row.violation_details || row['تفاصيل المخالفات'] || '').trim();
-                    const driveUrl = String(row.drive_url || row.driveUrl || row.fileUrl || row['رابط الاستماع للصوت'] || '').trim();
+                    const vDetailsStr = String(
+                        row.violationDetails || row.violation_details || row['تفاصيل المخالفات'] || row['تفاصيل المخالفة'] || ''
+                    ).trim();
+                    const driveUrl = String(
+                        row.drive_url || row.driveUrl || row.fileUrl || row['رابط الاستماع للصوت'] || row['رابط التسليم على Drive'] || ''
+                    ).trim();
                     const createdAt = row.created_at || row.timestamp || row['الطابع الزمني'] || '';
+
                     const events = rawEvents.length
                         ? rawEvents.map((ev, i) => ({
                             type: ev?.type || ev?.reason || ev?.details || 'مخالفة نزاهة',
@@ -4368,16 +4386,27 @@ async function loadFacultyExamsList() {
                             count: i + 1
                         }))
                         : (vDetailsStr
-                            ? vDetailsStr.split(' | ').map((t, i) => ({ type: t, occurredAt: createdAt, count: i + 1 }))
+                            ? vDetailsStr.split(' | ').map((t, i) => ({
+                                type: t.trim(),
+                                occurredAt: createdAt,
+                                count: i + 1
+                            })).filter(e => e.type)
                             : []);
-                    const vCount = Number(row.violations ?? row.violationCount ?? row['عدد مخالفات النزاهة'] ?? events.length ?? 0) || 0;
+
+                    const rawCount = Number(
+                        row.violations ?? row.violationCount ?? row['عدد مخالفات النزاهة'] ?? row['عدد المخالفات'] ?? 0
+                    ) || 0;
+                    const vCount = Math.max(rawCount, events.length);
+
                     return normalizeIntegrityRecord({
-                        id: row.id || `gs_${idx}`,
+                        id: row.id || `gs_${idx + 1}`,
+                        exam_id: examId || null,
                         student_name: name,
                         university_id: uniId,
                         violations: vCount,
                         created_at: createdAt,
                         answers: {
+                            group_name: groupName,
                             violation_count: vCount,
                             violation_events: events,
                             drive_url: driveUrl,
@@ -4385,9 +4414,84 @@ async function loadFacultyExamsList() {
                         }
                     });
                 }).filter(rec => rec.student_name || rec.university_id);
-            } catch (_e) {
-                return [];
+            } catch (err) {
+                console.warn('تعذر جلب البيانات من Google Sheets:', err);
+                throw err;
             }
+        }
+
+        async function syncSheetRecordsToSupabase(sheetRecords) {
+            if (!Array.isArray(sheetRecords) || sheetRecords.length === 0) {
+                return { synced: 0, failed: 0 };
+            }
+
+            let synced = 0;
+            let failed = 0;
+
+            for (const rec of sheetRecords) {
+                const cleanId = normalizeDigits(rec.university_id || '').trim();
+                const cleanName = String(rec.student_name || '').trim();
+                if (!cleanId && !cleanName) continue;
+
+                const answersPayload = {
+                    ...(typeof rec.answers === 'object' && rec.answers ? rec.answers : {}),
+                    violation_count: rec._violationCount,
+                    violation_events: rec._violationEvents,
+                    synced_from_sheets_at: new Date().toISOString()
+                };
+
+                try {
+                    let existingQuery = supabaseClient.from('exam_results').select('id, answers, student_name');
+                    if (cleanId && cleanId !== 'بدون_رقم') {
+                        existingQuery = existingQuery.eq('university_id', cleanId);
+                    } else {
+                        existingQuery = existingQuery.eq('student_name', cleanName);
+                    }
+
+                    const { data: existingRows, error: selErr } = await existingQuery.limit(1);
+                    if (selErr) {
+                        failed++;
+                        continue;
+                    }
+
+                    if (Array.isArray(existingRows) && existingRows.length > 0) {
+                        const targetId = existingRows[0].id;
+                        const mergedAnswers = {
+                            ...(typeof existingRows[0].answers === 'object' && existingRows[0].answers ? existingRows[0].answers : {}),
+                            ...answersPayload
+                        };
+                        const { error: updErr } = await supabaseClient
+                            .from('exam_results')
+                            .update({
+                                student_name: cleanName || existingRows[0].student_name,
+                                violations: rec._violationCount,
+                                answers: mergedAnswers
+                            })
+                            .eq('id', targetId);
+
+                        if (updErr) failed++;
+                        else synced++;
+                    } else {
+                        const insertPayload = {
+                            exam_id: rec.exam_id || null,
+                            student_name: cleanName || 'بدون اسم',
+                            university_id: cleanId || null,
+                            violations: rec._violationCount,
+                            answers: answersPayload
+                        };
+                        const { error: insErr } = await supabaseClient
+                            .from('exam_results')
+                            .insert(insertPayload);
+
+                        if (insErr) failed++;
+                        else synced++;
+                    }
+                } catch (_e) {
+                    failed++;
+                }
+            }
+
+            return { synced, failed };
         }
 
         async function loadFacultyIntegrityReport(options = {}) {
@@ -4395,7 +4499,7 @@ async function loadFacultyExamsList() {
             const rowsEl = document.getElementById('facultyIntegrityRows');
             const sourceBadgeEl = document.getElementById('facultyIntegritySourceBadge');
             if (!rowsEl) return;
-            rowsEl.innerHTML = '<tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr>';
+            rowsEl.innerHTML = '<tr><td colspan="4">جارٍ تحميل ومزامنة سجل النزاهة...</td></tr>';
             const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
             const setSource = (label) => { if (sourceBadgeEl) sourceBadgeEl.textContent = `المصدر الحالي: ${label}`; };
 
@@ -4403,7 +4507,39 @@ async function loadFacultyExamsList() {
                 let records = [];
                 let sourceLabel = 'Supabase (exam_results)';
 
-                if (!forceSheets) {
+                if (forceSheets) {
+                    const gsRecords = await fetchGoogleSheetIntegrityRows();
+                    if (!gsRecords.length) {
+                        setSource('Google Sheets (لا توجد سجلات)');
+                        window._lastIntegrityRecords = [];
+                        setText('facultyIntegrityTotal', 0);
+                        setText('facultyIntegrityStudents', 0);
+                        setText('facultyIntegrityFlagged', 0);
+                        rowsEl.innerHTML = '<tr><td colspan="4">لم يتم العثور على سجلات في Google Sheets أو تأكد من نشر Web App بصلاحية Anyone.</td></tr>';
+                        notify('لم يتم العثور على سجلات من Google Sheets');
+                        return;
+                    }
+
+                    const syncRes = await syncSheetRecordsToSupabase(gsRecords);
+
+                    let { data: updatedRows, error: reloadErr } = await supabaseClient
+                        .from('exam_results')
+                        .select('*')
+                        .order('created_at', { ascending: false })
+                        .limit(500);
+
+                    if (reloadErr) {
+                        const fb = await supabaseClient.from('exam_results').select('*').limit(500);
+                        updatedRows = fb.data;
+                    }
+
+                    records = (Array.isArray(updatedRows) && updatedRows.length > 0)
+                        ? updatedRows.map(normalizeIntegrityRecord)
+                        : gsRecords;
+
+                    sourceLabel = 'Google Sheets ↔ Supabase (exam_results)';
+                    notify(`تم جلب ${gsRecords.length} سجل من Google Sheets ومزامنة ${syncRes.synced} سجل مع Supabase`);
+                } else {
                     let { data, error } = await supabaseClient
                         .from('exam_results')
                         .select('*')
@@ -4417,30 +4553,6 @@ async function loadFacultyExamsList() {
                     }
                     if (error) throw error;
                     records = (data || []).map(normalizeIntegrityRecord);
-                }
-
-                // Merge or switch to Google Sheet rows
-                const gsRecords = await fetchGoogleSheetIntegrityRows();
-                if (forceSheets) {
-                    records = gsRecords;
-                    sourceLabel = 'Google Sheets (سجل المخالفات / الاستجابات)';
-                } else if (gsRecords.length > 0) {
-                    const existingKeys = new Set(records.map(r => `${String(r.student_name || '').trim()}|${String(r.university_id || '').trim()}|${r._violationCount}`));
-                    let mergedFromSheets = 0;
-                    for (const gRec of gsRecords) {
-                        const k = `${String(gRec.student_name || '').trim()}|${String(gRec.university_id || '').trim()}|${gRec._violationCount}`;
-                        if (!existingKeys.has(k) && gRec._violationCount > 0) {
-                            records.push(gRec);
-                            existingKeys.add(k);
-                            mergedFromSheets++;
-                        }
-                    }
-                    if (!records.length) {
-                        records = gsRecords;
-                        sourceLabel = 'Google Sheets (سجل المخالفات / الاستجابات)';
-                    } else if (mergedFromSheets > 0) {
-                        sourceLabel = 'Supabase + Google Sheets';
-                    }
                 }
 
                 // Also merge active session violations if not yet reflected in fetched records
@@ -4471,7 +4583,9 @@ async function loadFacultyExamsList() {
                 window._lastIntegrityRecords = records;
                 const total = records.reduce((sum, r) => sum + r._violationCount, 0);
                 const flagged = records.filter(r => r._violationCount > 0);
-                const uniqueStudents = new Set(records.map(r => String(r.university_id || r.student_name || '').trim()).filter(Boolean));
+                const uniqueStudents = new Set(
+                    records.map(r => normalizeDigits(String(r.university_id || r.student_name || '')).trim()).filter(Boolean)
+                );
 
                 setText('facultyIntegrityTotal', total);
                 setText('facultyIntegrityStudents', uniqueStudents.size);
