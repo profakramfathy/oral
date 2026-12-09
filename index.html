@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#003B46">
+    <meta name="description" content="شفوى: منظومة للاختبارات الشفوية الإلكترونية الآمنة بتسجيل صوتي مباشر، وحفظ تلقائي في Google Drive، ورصد آلي لمخالفات النزاهة.">
     <title>شفوى | منظومة الاختبارات الشفوية الإلكترونية الآمنة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <style>
         :root {
             --petrol-dark: #003B46;
@@ -1762,6 +1763,248 @@
         .rpt-badge{padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--petrol-soft);color:var(--petrol-main)}
         .rpt-h{margin:14px 0 4px;font-size:.95rem;color:var(--petrol-main)}
         .rpt-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md)}
+    
+        /* Mobile-first compact & responsive refinements (<= 768px) */
+        @media (max-width: 768px) {
+            .top-platform-bar {
+                padding: 0.55rem 10px;
+            }
+            .platform-identity {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+                flex: 1 1 100%;
+                text-align: right;
+            }
+            .platform-badge-icon {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                border-radius: 10px;
+                font-size: 1.05rem;
+            }
+            .platform-title-wrap h1 {
+                justify-content: flex-start;
+                font-size: 0.92rem;
+                gap: 5px;
+            }
+            .platform-slogan {
+                font-size: 0.7rem;
+                gap: 4px;
+                line-height: 1.3;
+            }
+            .platform-quick-links {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 5px;
+                width: 100%;
+            }
+            .platform-link {
+                min-height: 32px;
+                padding: 5px 6px;
+                font-size: 0.7rem;
+                gap: 4px;
+                flex: unset;
+                border-radius: 10px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .platform-link span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            header {
+                padding: 0.5rem 10px;
+            }
+            .header-inner {
+                gap: 6px;
+            }
+            .developer-brand {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+                text-align: right;
+                flex: 1 1 100%;
+            }
+            .developer-logo {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+                font-size: 0.98rem;
+                border-radius: 10px;
+            }
+            .developer-text h2 {
+                font-size: 0.86rem;
+            }
+            .developer-text span {
+                font-size: 0.68rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .nav-actions {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 5px;
+                width: 100%;
+            }
+            .nav-pill {
+                min-height: 34px;
+                padding: 5px 7px;
+                font-size: 0.72rem;
+                gap: 4px;
+                flex: unset;
+            }
+
+            .hero-section {
+                margin: 0.7rem auto 0.5rem;
+                padding: 0 10px;
+            }
+            .hero-banner {
+                padding: 0.95rem 0.85rem;
+                gap: 0.85rem;
+                border-radius: 18px;
+            }
+            .hero-badge {
+                padding: 4px 10px;
+                font-size: 0.7rem;
+                margin-bottom: 0.5rem;
+            }
+            .hero-content h2 {
+                font-size: 1.08rem;
+                margin-bottom: 0.4rem;
+            }
+            .hero-content p {
+                font-size: 0.78rem;
+                line-height: 1.45;
+                margin-bottom: 0.65rem;
+            }
+            .hero-highlights {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 5px;
+            }
+            .highlight-pill {
+                padding: 6px 6px;
+                font-size: 0.66rem;
+                border-radius: 9px;
+                gap: 4px;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .quick-exam-box {
+                padding: 0.9rem 0.8rem;
+                border-radius: 16px;
+            }
+            .quick-exam-box h3 {
+                font-size: 0.95rem;
+            }
+            .quick-exam-box > p {
+                font-size: 0.75rem;
+                margin-bottom: 0.7rem;
+            }
+            .quick-form-grid {
+                gap: 7px;
+                margin-bottom: 9px;
+            }
+            .quick-field label {
+                font-size: 0.72rem;
+            }
+            .quick-field input, .quick-field select {
+                min-height: 38px;
+                padding: 7px 10px;
+                border-radius: 9px;
+            }
+            .btn-start {
+                min-height: 40px;
+                padding: 9px 12px;
+                font-size: 0.84rem;
+                border-radius: 10px;
+            }
+
+            .container {
+                padding: 0.35rem 10px calc(2rem + var(--safe-bottom));
+            }
+            .section-header {
+                margin: 1.15rem 0 0.7rem;
+                padding-bottom: 0.45rem;
+            }
+            .section-title .step-badge {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+                font-size: 0.8rem;
+                border-radius: 8px;
+            }
+            .section-title h3 {
+                font-size: 0.96rem;
+            }
+            .section-subtitle {
+                font-size: 0.74rem;
+            }
+            .activity-card, .tool-card, .portal-card {
+                padding: 0.9rem;
+                border-radius: 14px;
+                gap: 8px;
+            }
+            .activity-icon, .tool-icon {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+                font-size: 0.95rem;
+                border-radius: 9px;
+            }
+            .activity-head h4, .tool-info h5, .portal-card h4 {
+                font-size: 0.88rem;
+            }
+            .activity-card p, .tool-info p, .portal-card p {
+                font-size: 0.76rem;
+                line-height: 1.4;
+                margin-bottom: 0.55rem;
+            }
+            .activity-link, .card-footer-btn {
+                min-height: 34px;
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+            .user-mgmt-banner {
+                padding: 1rem 0.85rem;
+                border-radius: 18px;
+                margin-top: 1.2rem;
+            }
+            .user-mgmt-header {
+                margin-bottom: 0.9rem;
+                padding-bottom: 0.7rem;
+            }
+            .user-mgmt-title h3 {
+                font-size: 0.98rem;
+            }
+            .user-mgmt-subtitle {
+                font-size: 0.74rem;
+            }
+            .security-strip {
+                margin-top: 1.2rem;
+                padding: 0.8rem 0.9rem;
+            }
+            .sec-item {
+                font-size: 0.76rem;
+            }
+            footer {
+                padding: 1rem 10px calc(1rem + var(--safe-bottom));
+                font-size: 0.74rem;
+            }
+        }
+
+    
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1784,18 +2027,18 @@
                 </div>
             </div>
             <div class="platform-quick-links">
-                <a href="?page=home" target="_blank" rel="noopener noreferrer" onclick="goHomePage(event)" class="platform-link home-active"><i class="fa-solid fa-house"></i><span>الصفحة الرئيسة</span></a>
-                <a href="?page=user-management" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-users-gear"></i><span>إدارة المستخدمين</span></a>
-                <a href="?page=activities" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-layer-group"></i><span>أنشطة المنصة</span></a>
-                <a href="?page=quick-entry" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-microphone"></i><span>دخول الاختبار الشفوي</span></a>
-                <a href="?page=security" target="_blank" rel="noopener noreferrer" class="platform-link"><i class="fa-solid fa-headset"></i><span>الدعم الفني</span></a>
+                <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="platform-link home-active"><i class="fa-solid fa-house"></i><span>الصفحة الرئيسة</span></a>
+                <a href="?page=user-management" onclick="openSeparatePage(event, 'user-management')" class="platform-link"><i class="fa-solid fa-users-gear"></i><span>إدارة المستخدمين</span></a>
+                <a href="?page=activities" onclick="openSeparatePage(event, 'activities')" class="platform-link"><i class="fa-solid fa-layer-group"></i><span>أنشطة المنصة</span></a>
+                <a href="?page=quick-entry" onclick="openSeparatePage(event, 'quick-entry')" class="platform-link"><i class="fa-solid fa-microphone"></i><span>دخول الاختبار الشفوي</span></a>
+                <a href="?page=security" onclick="openSeparatePage(event, 'security')" class="platform-link"><i class="fa-solid fa-headset"></i><span>الدعم الفني</span></a>
             </div>
         </div>
     </div>
 
     <header>
         <div class="header-inner">
-            <a href="?page=akram-fathy-mostafa" target="_blank" rel="noopener noreferrer" class="developer-brand" title="فتح الصفحة التعريفية للأستاذ الدكتور / أكرم فتحى مصطفى في تبويب مستقل">
+            <a href="?page=akram-fathy-mostafa" onclick="openSeparatePage(event, 'akram-fathy-mostafa')" class="developer-brand" title="فتح الصفحة التعريفية للأستاذ الدكتور / أكرم فتحى مصطفى في صفحة مستقلة">
                 <div class="developer-logo">
                     <i class="fa-solid fa-user-tie"></i>
                 </div>
@@ -1806,7 +2049,7 @@
             </a>
 
             <nav class="nav-actions" aria-label="التنقل الرئيسي">
-                <a href="?page=home" target="_blank" rel="noopener noreferrer" onclick="goHomePage(event)" class="nav-pill home-pill">
+                <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="nav-pill home-pill">
                     <i class="fa-solid fa-house"></i>
                     <span>الصفحة الرئيسة</span>
                 </a>
@@ -1974,7 +2217,7 @@
                     </div>
                     <p>تسجيل صوتي مباشر من المتصفح بعدّاد 60 ثانية وتوزيع الأسئلة تلقائياً حسب الرقم الجامعي.</p>
                 </div>
-                <a href="?page=quick-entry" target="_blank" rel="noopener noreferrer" class="activity-link">
+                <a href="?page=quick-entry" onclick="openSeparatePage(event, 'quick-entry')" class="activity-link">
                     <span><i class="fa-solid fa-bolt"></i> ابدأ اختباراً شفوياً الآن</span>
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
@@ -1989,7 +2232,7 @@
                     </div>
                     <p>حفظ الملف الصوتي باسم الطالب ورقمه الجامعي تلقائياً وتوثيق رابط الاستماع في Google Sheets.</p>
                 </div>
-                <a href="?page=security" target="_blank" rel="noopener noreferrer" class="activity-link">
+                <a href="?page=security" onclick="openSeparatePage(event, 'security')" class="activity-link">
                     <span><i class="fa-solid fa-shield-halved"></i> ضوابط الأمان والنزاهة</span>
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
@@ -2003,7 +2246,7 @@
                     </div>
                     <p>متابعة استجابات الـ 500 طالب، رصد التقديرات بمعيار التصحيح الرباعي، وتصدير الكشوف.</p>
                 </div>
-                <a href="?page=user-management" target="_blank" rel="noopener noreferrer" class="activity-link">
+                <a href="?page=user-management" onclick="openSeparatePage(event, 'user-management')" class="activity-link">
                     <span><i class="fa-solid fa-users-gear"></i> إدارة المستخدمين والتقارير</span>
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
@@ -2020,7 +2263,7 @@
 
         <div class="grid-4">
 
-            <a href="?page=tool-scheduling" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+            <a href="?page=tool-scheduling" onclick="openSeparatePage(event, 'tool-scheduling')" class="tool-card" style="text-decoration: none;">
                 <div class="tool-top">
                     <div class="tool-icon"><i class="fa-solid fa-stopwatch"></i></div>
                     <div class="tool-info">
@@ -2034,7 +2277,7 @@
                 </div>
             </a>
 
-            <a href="?page=tool-integrity" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+            <a href="?page=tool-integrity" onclick="openSeparatePage(event, 'tool-integrity')" class="tool-card" style="text-decoration: none;">
                 <div class="tool-top">
                     <div class="tool-icon"><i class="fa-solid fa-eye"></i></div>
                     <div class="tool-info">
@@ -2048,7 +2291,7 @@
                 </div>
             </a>
 
-            <a href="?page=tool-analytics" target="_blank" rel="noopener noreferrer" class="tool-card" style="text-decoration: none;">
+            <a href="?page=tool-analytics" onclick="openSeparatePage(event, 'tool-analytics')" class="tool-card" style="text-decoration: none;">
                 <div class="tool-top">
                     <div class="tool-icon"><i class="fa-brands fa-google-drive"></i></div>
                     <div class="tool-info">
@@ -2076,7 +2319,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <div class="role-switcher" id="roleSwitcher"></div>
-                    <a href="?page=home" onclick="goHomePage(event)" class="role-mini-btn secondary">
+                    <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="role-mini-btn secondary">
                         <i class="fa-solid fa-house"></i>
                         <span>الصفحة الرئيسة</span>
                     </a>
@@ -2154,10 +2397,10 @@
     </main>
 
     <footer id="developer-info">
-        جميع الحقوق محفوظة &copy; 2026 — منظومة <strong>شفوى</strong> للاختبارات الشفوية الإلكترونية الآمنة | مطور المنصة: <a href="?page=akram-fathy-mostafa" target="_blank" rel="noopener noreferrer" style="color: var(--petrol-main); font-weight: 800; text-decoration: underline;">الأستاذ الدكتور / أكرم فتحى مصطفى</a>
+        جميع الحقوق محفوظة &copy; 2026 — منظومة <strong>شفوى</strong> للاختبارات الشفوية الإلكترونية الآمنة | مطور المنصة: <a href="?page=akram-fathy-mostafa" onclick="openSeparatePage(event, 'akram-fathy-mostafa')" style="color: var(--petrol-main); font-weight: 800; text-decoration: underline;">الأستاذ الدكتور / أكرم فتحى مصطفى</a>
     </footer>
 
-    <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeAuthModal()">
+    <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="تسجيل الدخول" onclick="if(event.target===this) closeAuthModal()">
         <div class="modal-box">
             <div class="modal-header">
                 <h4 id="modalTitle">تسجيل الدخول إلى إدارة المستخدمين</h4>
@@ -2247,7 +2490,7 @@
                         <i class="fa-solid fa-circle-half-stroke"></i>
                         <span>تبديل المظهر</span>
                     </button>
-                    <a href="?page=home" onclick="goHomePage(event)" class="spp-btn home-btn">
+                    <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="spp-btn home-btn">
                         <i class="fa-solid fa-house"></i>
                         <span>الصفحة الرئيسة</span>
                     </a>
@@ -2287,6 +2530,13 @@
                     <li class="gold-border">جائزة التفوق العلمي بجامعة قنا 2024</li>
                 </ul>
             </div>
+
+            <div style="margin-top: 1.25rem; display: flex; justify-content: center;">
+                <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="spp-btn home-btn" style="padding: 9px 18px; font-size: 0.88rem;">
+                    <i class="fa-solid fa-house"></i>
+                    <span>العودة إلى الصفحة الرئيسة</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -2302,7 +2552,7 @@
                         <i class="fa-solid fa-circle-half-stroke"></i>
                         <span>تبديل المظهر</span>
                     </button>
-                    <a href="?page=home" onclick="goHomePage(event)" class="spp-btn home-btn">
+                    <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="spp-btn home-btn">
                         <i class="fa-solid fa-house"></i>
                         <span>الصفحة الرئيسة</span>
                     </a>
@@ -2336,6 +2586,13 @@
             "9": "سؤال (9): وضّح كيف يحقق نموذج الصف المقلوب (Flipped Classroom) استثماراً أفضل لوقت المحاضرة الحضورية، مع ذكر مثال تطبيقي."
         };
 
+        // تحويل الأرقام العربية/الفارسية (٠-٩ / ۰-۹) إلى أرقام لاتينية حتى لا يتعطل توزيع السؤال أو التحقق من الكود
+        function normalizeDigits(v) {
+            return String(v ?? '')
+                .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+                .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+        }
+
         function getOralQuestionsBank() {
             try {
                 const saved = JSON.parse(localStorage.getItem('taqyeem_oral_questions_bank') || 'null');
@@ -2360,6 +2617,7 @@
         let activeOralStudent = null;
         let oralViolationsCount = 0;
         let oralViolationEvents = [];
+        let oralInitPromise = null;
 
         let currentSessionUser = null;
         let currentUserRole = null;
@@ -2402,6 +2660,39 @@
             const current = document.documentElement.getAttribute('data-theme') || 'light';
             applyTheme(current === 'light' ? 'dark' : 'light');
         }
+
+        
+        function openSeparatePage(event, pageName) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const targetHref = `?page=${encodeURIComponent(pageName)}`;
+            try {
+                const win = window.open(targetHref, '_blank', 'noopener,noreferrer');
+                if (win) return;
+            } catch (_e) {}
+            history.pushState({ page: pageName }, '', targetHref);
+            if (pageName === 'home') {
+                goHomePage();
+            } else if (pageName === 'akram-fathy-mostafa') {
+                openStandaloneProfilePage();
+            } else {
+                renderStandaloneSubpage(pageName);
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search);
+            const p = params.get('page');
+            if (!p || p === 'home') {
+                goHomePage();
+            } else if (p === 'akram-fathy-mostafa') {
+                openStandaloneProfilePage();
+            } else {
+                renderStandaloneSubpage(p);
+            }
+        });
 
         function goHomePage(event) {
             if (event) event.preventDefault();
@@ -2449,6 +2740,7 @@
         function recordOralIntegrityViolation(reason) {
             const ws = document.getElementById('oralExamWorkspace');
             if (!activeOralStudent || !ws || !ws.classList.contains('active')) return;
+            if (activeOralStudent.submitted) return; // لا تُسجَّل مخالفات بعد إرسال الإجابة
             oralViolationsCount++;
             const eventItem = {
                 type: reason,
@@ -2476,6 +2768,27 @@
         document.addEventListener('fullscreenchange', () => {
             if (activeOralStudent && !document.fullscreenElement) {
                 recordOralIntegrityViolation('الخروج من وضع ملء الشاشة');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAuthModal();
+        });
+
+        ['copy', 'cut', 'paste', 'contextmenu'].forEach(evt => {
+            document.addEventListener(evt, (e) => {
+                const ws = document.getElementById('oralExamWorkspace');
+                if (activeOralStudent && ws && ws.classList.contains('active') && !activeOralStudent.submitted) {
+                    e.preventDefault();
+                    recordOralIntegrityViolation(evt === 'contextmenu' ? 'محاولة فتح قائمة النقر الأيمن' : 'محاولة نسخ أو لصق أثناء الاختبار');
+                }
+            });
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (activeOralStudent && !activeOralStudent.submitted) {
+                e.preventDefault();
+                e.returnValue = '';
             }
         });
 
@@ -2539,6 +2852,10 @@
                 violation_events: oralViolationEvents
             };
             try {
+                if (!activeOralStudent.db_record_id && oralInitPromise) {
+                    await oralInitPromise;
+                }
+                if (!activeOralStudent) return;
                 if (activeOralStudent.db_record_id) {
                     await supabaseClient
                         .from('exam_results')
@@ -2564,9 +2881,42 @@
             }
         }
 
+        // ===== منع الإرسال أكثر من مرة لكل طالب في كل اختبار =====
+        function submissionFlagKey(examId, uid) {
+            return 'taqyeem_submitted:' + String(examId || '') + ':' + normalizeDigits(uid || '').replace(/[^0-9]/g, '');
+        }
+        function hasLocalSubmissionFlag(examId, uid) {
+            try { return localStorage.getItem(submissionFlagKey(examId, uid)) === '1'; } catch (_e) { return false; }
+        }
+        function markSubmittedLocally(examId, uid) {
+            try { localStorage.setItem(submissionFlagKey(examId, uid), '1'); } catch (_e) {}
+        }
+        async function isAlreadySubmitted(examId, uid) {
+            if (hasLocalSubmissionFlag(examId, uid)) return true;
+            try {
+                const cleanUid = normalizeDigits(uid || '').replace(/[^0-9]/g, '');
+                const { data, error } = await supabaseClient
+                    .from('exam_results')
+                    .select('id, answers')
+                    .eq('university_id', cleanUid)
+                    .eq('exam_id', String(examId || ''));
+                if (error || !Array.isArray(data)) return false;
+                const done = data.some(r => r && r.answers && (r.answers.session_status === 'submitted' || r.answers.drive_url));
+                if (done) markSubmittedLocally(examId, uid);
+                return done;
+            } catch (_e) {
+                return false;
+            }
+        }
+        const ALREADY_SUBMITTED_MSG = 'تم تسجيل إجابتك في هذا الاختبار مسبقًا، ولا يُسمح بالدخول أو الإرسال مرة ثانية. للاستفسار تواصل مع عضو هيئة التدريس.';
+
         function launchOralWorkspace(studentObj) {
+            if (hasLocalSubmissionFlag(studentObj.exam_id || studentObj.exam_code, studentObj.university_id)) {
+                notify(ALREADY_SUBMITTED_MSG);
+                return;
+            }
             const bank = getOralQuestionsBank();
-            const cleanId = String(studentObj.university_id || '').replace(/[^0-9]/g, '') || '0';
+            const cleanId = normalizeDigits(studentObj.university_id || '').replace(/[^0-9]/g, '') || '0';
             const lastDigit = cleanId.charAt(cleanId.length - 1);
             const qText = bank[lastDigit] || DEFAULT_ORAL_QUESTIONS['0'];
 
@@ -2579,8 +2929,9 @@
             oralViolationsCount = 0;
             oralViolationEvents = [];
             try { sessionStorage.removeItem('taqyeem_oral_violation_events'); } catch (_storageError) {}
+            oralInitPromise = null;
             if (!activeOralStudent.db_record_id) {
-                initOralSupabaseSessionRecord(activeOralStudent);
+                oralInitPromise = initOralSupabaseSessionRecord(activeOralStudent);
             }
 
             document.getElementById('oralStudentHeaderTitle').textContent = `جلسة الاختبار الشفوي — ${studentObj.name}`;
@@ -2654,11 +3005,14 @@
             const btnSubmit = document.getElementById('btnOralSubmit');
             const uniInput = document.getElementById('studentUniversityId');
 
-            if (uniInput) {
-                uniInput.addEventListener('input', () => {
-                    uniInput.value = uniInput.value.replace(/[^0-9]/g, '');
-                });
-            }
+            ['studentUniversityId', 'modalStudentUniId', 'examCode', 'modalStudentExamCode'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', () => {
+                        el.value = normalizeDigits(el.value).replace(/[^0-9]/g, '');
+                    });
+                }
+            });
 
             if (pledge) {
                 pledge.addEventListener('change', updateOralSubmitButtonState);
@@ -2711,6 +3065,7 @@
 
                         oralMediaRecorder.start();
                         oralRemainingSeconds = MAX_ORAL_SECONDS;
+                        const oralEndsAt = Date.now() + MAX_ORAL_SECONDS * 1000;
                         const timerEl = document.getElementById('oralTimerDisplay');
                         const statusEl = document.getElementById('oralRecordStatus');
                         timerEl.textContent = formatOralSeconds(oralRemainingSeconds);
@@ -2723,7 +3078,7 @@
                         btnSubmit.disabled = true;
 
                         oralTimerInterval = setInterval(() => {
-                            oralRemainingSeconds--;
+                            oralRemainingSeconds = Math.max(0, Math.ceil((oralEndsAt - Date.now()) / 1000));
                             timerEl.textContent = formatOralSeconds(oralRemainingSeconds);
                             if (oralRemainingSeconds <= 10) timerEl.classList.add('warning');
                             if (oralRemainingSeconds <= 0) stopOralRecording();
@@ -2772,6 +3127,11 @@
             statusBanner.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-left:8px;"></i> جارٍ رفع التسجيل الصوتي إلى Google Drive وتوثيق بياناتك... لا تغلق الصفحة.';
 
             try {
+                if (await isAlreadySubmitted(activeOralStudent.exam_id || activeOralStudent.exam_code, activeOralStudent.university_id)) {
+                    const dupErr = new Error(ALREADY_SUBMITTED_MSG);
+                    dupErr.name = 'DuplicateSubmission';
+                    throw dupErr;
+                }
                 const base64Audio = await blobToBase64Oral(oralRecordedBlob);
                 const payload = {
                     action: 'save_oral_exam',
@@ -2789,11 +3149,19 @@
                     mimeType: oralRecordedBlob.type || oralRecordedMimeType || 'audio/webm'
                 };
 
-                const response = await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
+                const uploadController = new AbortController();
+                const uploadTimeout = setTimeout(() => uploadController.abort(), 120000);
+                let response;
+                try {
+                    response = await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload),
+                        signal: uploadController.signal
+                    });
+                } finally {
+                    clearTimeout(uploadTimeout);
+                }
 
                 const result = await response.json();
 
@@ -2819,14 +3187,38 @@
                             total_points: 10,
                             percentage: 0
                         };
-                        let { error: insErr } = await supabaseClient.from('exam_results').insert(fullPayload);
-                        if (insErr) {
-                            await supabaseClient.from('exam_results').insert(basePayload);
+                        let saved = false;
+                        if (activeOralStudent.db_record_id) {
+                            // تحديث السجل المبدئي بدل إنشاء سجل مكرر لنفس الطالب
+                            const finalPayload = {
+                                violations: oralViolationsCount,
+                                duration_seconds: basePayload.duration_seconds,
+                                answers: {
+                                    ...basePayload.answers,
+                                    session_status: 'submitted',
+                                    group_name: activeOralStudent.group_name || ''
+                                }
+                            };
+                            const { data: updRows, error: updErr } = await supabaseClient
+                                .from('exam_results')
+                                .update(finalPayload)
+                                .eq('id', activeOralStudent.db_record_id)
+                                .select('id');
+                            saved = !updErr && Array.isArray(updRows) && updRows.length > 0;
+                        }
+                        if (!saved) {
+                            let { error: insErr } = await supabaseClient.from('exam_results').insert(fullPayload);
+                            if (insErr) {
+                                await supabaseClient.from('exam_results').insert(basePayload);
+                            }
                         }
                     } catch (_e) {
                         console.warn('Supabase insert warning:', _e);
                     }
 
+                    activeOralStudent.submitted = true;
+                    markSubmittedLocally(activeOralStudent.exam_id || activeOralStudent.exam_code, activeOralStudent.university_id);
+                    activeOralStudent.drive_url = result.fileUrl || '';
                     statusBanner.className = 'oral-status-banner success';
                     statusBanner.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-left:6px;"></i> ${esc(result.message)} — تم حفظ التسجيل باسم: <strong>${esc(activeOralStudent.name)} (${esc(activeOralStudent.university_id)})</strong>`;
                     document.getElementById('btnOralRecord').disabled = true;
@@ -2837,8 +3229,16 @@
                     throw new Error(result.message || 'تعذر الحفظ في الخادم');
                 }
             } catch (err) {
+                if (err && err.name === 'DuplicateSubmission') {
+                    statusBanner.className = 'oral-status-banner error';
+                    statusBanner.innerHTML = `<i class="fa-solid fa-ban" style="margin-left:6px;"></i> ${esc(err.message)}`;
+                    document.getElementById('btnOralRecord').disabled = true;
+                    document.getElementById('oralPledgeCheck').disabled = true;
+                    btnReset.style.display = 'none';
+                    return;
+                }
                 statusBanner.className = 'oral-status-banner error';
-                statusBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="margin-left:6px;"></i> خطأ أثناء الرفع: ${esc(err.message)} — تأكد من الاتصال بالإنترنت وأعد المحاولة.`;
+                statusBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="margin-left:6px;"></i> خطأ أثناء الرفع: ${esc(err.name === 'AbortError' ? 'انتهت مهلة الاتصال' : err.message)} — تأكد من الاتصال بالإنترنت وأعد المحاولة.`;
                 btnSubmit.disabled = false;
                 btnReset.disabled = false;
             }
@@ -2846,10 +3246,10 @@
 
         async function startOralExamSession() {
             const studentName = document.getElementById('studentFullName').value.trim();
-            const universityId = document.getElementById('studentUniversityId').value.trim();
+            const universityId = normalizeDigits(document.getElementById('studentUniversityId').value).trim();
             const studentEmail = document.getElementById('studentQuickEmail').value.trim();
             const groupName = document.getElementById('studentGroupSelect').value;
-            const code = document.getElementById('examCode').value.trim();
+            const code = normalizeDigits(document.getElementById('examCode').value).trim();
             const btn = document.getElementById('startExamBtn');
 
             if (!studentName || !universityId || !groupName) {
@@ -2871,7 +3271,16 @@
             const check = await verifyExamCodeForGroup(code, groupName);
             if (btn) btn.disabled = false;
             if (!check.ok) {
+                if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
                 notify(check.message);
+                return;
+            }
+            if (btn) btn.disabled = true;
+            const dupQuick = await isAlreadySubmitted(check.exam.id, universityId);
+            if (btn) btn.disabled = false;
+            if (dupQuick) {
+                if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                notify(ALREADY_SUBMITTED_MSG);
                 return;
             }
 
@@ -3003,7 +3412,7 @@
                             <h2><i class="fa-solid fa-user-graduate"></i> بوابة دخول الطالب للاختبار الشفوي</h2>
                             <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;">أدخل بياناتك للانتقال مباشرة إلى واجهة التسجيل الصوتي في الصفحة الرئيسة.</p>
                             <div style="margin-top: 1rem;">
-                                <a href="?page=home" onclick="goHomePage(event)" class="btn-start" style="text-decoration: none;">
+                                <a href="?page=home" onclick="openSeparatePage(event, 'home')" class="btn-start" style="text-decoration: none;">
                                     <i class="fa-solid fa-microphone"></i>
                                     <span>الانتقال إلى مسجل الاختبار الشفوي بالصفحة الرئيسة</span>
                                 </a>
@@ -3082,7 +3491,11 @@
                 }
             } catch (_e) {}
 
-            const fallbackRole = preferredRole || sessionStorage.getItem('taqyeem_user_role') || null;
+            // عند تعذر قراءة الأدوار لا نثق إلا بدور سبق التحقق منه من الخادم في هذه الجلسة
+            let storedRoles = [];
+            try { storedRoles = JSON.parse(sessionStorage.getItem('taqyeem_user_roles') || '[]'); } catch (_e) {}
+            const candidateRole = preferredRole || sessionStorage.getItem('taqyeem_user_role');
+            const fallbackRole = storedRoles.includes(candidateRole) ? candidateRole : null;
             currentUserRole = fallbackRole;
             return fallbackRole;
         }
@@ -3151,7 +3564,7 @@
             }
         }
 
-        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        supabaseClient.auth.onAuthStateChange((_event, session) => setTimeout(async () => {
             if (session?.user?.id) {
                 await fetchAndStoreUserRole(session.user.id);
                 updateAuthUI(session, currentUserRole);
@@ -3165,7 +3578,7 @@
                 updateAuthUI(null, null);
                 renderRoleDashboard(null, false);
             }
-        });
+        }, 0));
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('taqyeem_theme') || 'light';
@@ -3312,7 +3725,7 @@
                 closeAuthModal();
                 goHomePage();
                 renderRoleDashboard(resolvedRole, true);
-                notify('تم تسجيل الدخول بنجاح بصفة: ' + (ROLE_LABELS[resolvedRole] || resolvedRole));
+                notify('تم تسجيل الدخول بنجاح بصفة: ' + (ROLE_LABELS[resolvedRole] || resolvedRole) + (assignedRoles.includes(selectedRole) ? '' : ' (الفئة المختارة غير مسندة لحسابك)'));
             } catch (_e) {
                 notify('حدث خطأ أثناء الاتصال بالخادم');
             } finally {
@@ -3324,9 +3737,9 @@
         async function handleStudentModalLogin() {
             const studentName = document.getElementById('modalStudentName').value.trim();
             const studentEmail = document.getElementById('modalStudentEmail').value.trim();
-            const universityId = document.getElementById('modalStudentUniId').value.trim();
+            const universityId = normalizeDigits(document.getElementById('modalStudentUniId').value).trim();
             const groupName = document.getElementById('modalStudentGroup').value;
-            const examCodeVal = document.getElementById('modalStudentExamCode').value.trim();
+            const examCodeVal = normalizeDigits(document.getElementById('modalStudentExamCode').value).trim();
 
             if (!studentName || !universityId || !groupName) {
                 notify('يرجى إدخال اسم الطالب والرقم الجامعي واختيار المجموعة');
@@ -3340,9 +3753,15 @@
             const submitBtn = document.getElementById('studentModalSubmitBtn');
             if (submitBtn) submitBtn.disabled = true;
             const check = await verifyExamCodeForGroup(examCodeVal, groupName);
-            if (submitBtn) submitBtn.disabled = false;
             if (!check.ok) {
+                if (submitBtn) submitBtn.disabled = false;
                 notify(check.message);
+                return;
+            }
+            const dupModal = await isAlreadySubmitted(check.exam.id, universityId);
+            if (submitBtn) submitBtn.disabled = false;
+            if (dupModal) {
+                notify(ALREADY_SUBMITTED_MSG);
                 return;
             }
 
@@ -4166,7 +4585,7 @@ async function loadFacultyExamsList() {
                         <ul class="role-list" id="adminRolesList"></ul>
                         <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
                             <button type="button" class="role-mini-btn" onclick="loadAdminRolesOverview()"><i class="fa-solid fa-rotate"></i> تحديث السجلات</button>
-                            <a href="?page=security" target="_blank" rel="noopener noreferrer" class="role-mini-btn secondary">شريط الأمان والحالة</a>
+                            <a href="?page=security" onclick="openSeparatePage(event, 'security')" class="role-mini-btn secondary">شريط الأمان والحالة</a>
                         </div>
                     </div>
                     <div class="role-box">
@@ -4293,6 +4712,7 @@ async function loadFacultyExamsList() {
         }
 
         async function verifyExamCodeForGroup(code, groupName) {
+            code = normalizeDigits(code).trim();
             if (!/^[0-9]{3,6}$/.test(code)) {
                 return { ok: false, message: 'أدخل كود الاختبار الصحيح (أرقام فقط) الذي حدده عضو هيئة التدريس لمجموعتك' };
             }
