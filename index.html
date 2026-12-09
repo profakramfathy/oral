@@ -3619,11 +3619,66 @@
             }
         }
 
+                function focusOralQuestionEdit(k) {
+            const input = document.getElementById('oralQInput_' + k);
+            if (!input) return;
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+            input.select();
+            const prevOutline = input.style.outline;
+            const prevBg = input.style.backgroundColor;
+            input.style.outline = '2px solid var(--petrol-dark, #0f766e)';
+            input.style.backgroundColor = '#f0fdfa';
+            setTimeout(() => {
+                input.style.outline = prevOutline;
+                input.style.backgroundColor = prevBg;
+            }, 1800);
+            notify(`تم تحديد سؤال المجموعة (${k}) للتعديل`);
+        }
+
+        function deleteOralQuestionSlot(k) {
+            const key = String(k);
+            const input = document.getElementById('oralQInput_' + key);
+            const currentVal = (input ? input.value : getOralQuestionsBank()[key] || '').trim();
+            const defaultVal = DEFAULT_ORAL_QUESTIONS[key] || '';
+            const msg = currentVal && currentVal !== defaultVal
+                ? `هل تريد حذف السؤال المخصص للمجموعة (${key}) واستعادة النص الافتراضي؟`
+                : `هل تريد حذف/إعادة ضبط سؤال المجموعة (${key}) إلى النص الافتراضي؟`;
+            if (!confirm(msg)) return;
+
+            const bank = getOralQuestionsBank();
+            bank[key] = defaultVal;
+            saveOralQuestionsBank(bank);
+
+            const updatedStorage = {};
+            for (let i = 0; i <= 9; i++) {
+                const idxKey = String(i);
+                const el = document.getElementById('oralQInput_' + idxKey);
+                updatedStorage[idxKey] = idxKey === key ? defaultVal : ((el ? el.value.trim() : '') || bank[idxKey] || DEFAULT_ORAL_QUESTIONS[idxKey]);
+            }
+            saveOralQuestionsBank(updatedStorage);
+
+            if (input) {
+                input.value = defaultVal;
+            }
+            notify(`تم حذف/إعادة ضبط سؤال المجموعة (${key})`);
+        }
+
         function oralQuestionsEditorHTML() {
             const bank = getOralQuestionsBank();
             const rows = Object.keys(bank).map(k => `
                 <div class="settings-field" style="grid-column: 1 / -1;">
-                    <label for="oralQInput_${k}">سؤال المجموعة المنتهي رقمها بـ (${k})</label>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <label for="oralQInput_${k}" style="margin-bottom:0;">سؤال المجموعة المنتهي رقمها بـ (${k})</label>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            <button type="button" class="role-mini-btn secondary" style="padding:4px 10px;font-size:.76rem;" onclick="focusOralQuestionEdit('${k}')">
+                                <i class="fa-solid fa-pen-to-square"></i> تعديل
+                            </button>
+                            <button type="button" class="role-mini-btn secondary" style="padding:4px 10px;font-size:.76rem;color:#DC2626;border-color:#fca5a5;" onclick="deleteOralQuestionSlot('${k}')">
+                                <i class="fa-solid fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
                     <input type="text" id="oralQInput_${k}" value="${esc(bank[k])}">
                 </div>
             `).join('');
@@ -3632,7 +3687,7 @@
                 <div class="exam-settings-box" style="grid-column: 1 / -1;">
                     <h4><i class="fa-solid fa-microphone-lines"></i> تخصيص بنك الأسئلة الشفوية العشرة (0 إلى 9)</h4>
                     <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي، وتُحفظ التسجيلات الصوتية مباشرة في مجلد Google Drive.
+                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي، وتُحفظ التسجيلات الصوتية مباشرة في مجلد Google Drive. يمكنك تعديل أو حذف أي سؤال ثم الضغط على حفظ التعديلات.
                     </p>
                     <div class="settings-grid">
                         ${rows}
@@ -3673,7 +3728,7 @@
             notify('تمت استعادة الأسئلة الشفوية الافتراضية');
         }
 
-        async function loadFacultyExamsList() {
+async function loadFacultyExamsList() {
             const listEl = document.getElementById('facultyExamsList');
             if (!listEl) return;
             listEl.innerHTML = '<li><span>جاري تحميل الاختبارات من جدول exams...</span><i class="fa-solid fa-spinner fa-spin"></i></li>';
@@ -3836,9 +3891,18 @@
             const count = Number.isFinite(parsedCount) && parsedCount > 0
                 ? parsedCount
                 : (Number.isFinite(fallbackCount) && fallbackCount > 0 ? fallbackCount : (Number.isFinite(parsedCount) ? parsedCount : 0));
-            const rawEvents = Array.isArray(rawAnswers.violation_events)
-                ? rawAnswers.violation_events
-                : (Array.isArray(r?.violation_events) ? r.violation_events : []);
+
+            let rawEvents = [];
+            if (Array.isArray(rawAnswers.violation_events)) {
+                rawEvents = rawAnswers.violation_events;
+            } else if (Array.isArray(r?.violation_events)) {
+                rawEvents = r.violation_events;
+            } else if (typeof rawAnswers.violation_details === 'string' && rawAnswers.violation_details.trim()) {
+                rawEvents = rawAnswers.violation_details.split(' | ').map((txt, idx) => ({ type: txt, count: idx + 1 }));
+            } else if (typeof r?.violation_details === 'string' && r.violation_details.trim()) {
+                rawEvents = r.violation_details.split(' | ').map((txt, idx) => ({ type: txt, count: idx + 1 }));
+            }
+
             const events = rawEvents.map((ev, idx) => {
                 if (typeof ev === 'string') {
                     return { type: ev, occurredAt: '', count: idx + 1 };
@@ -3856,47 +3920,135 @@
             };
         }
 
-        async function loadFacultyIntegrityReport() {
+        async function fetchGoogleSheetIntegrityRows() {
+            if (!GOOGLE_SCRIPT_URL) return [];
+            try {
+                const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${GOOGLE_SCRIPT_URL}${sep}action=get_violations&t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return [];
+                const json = await res.json();
+                const rows = Array.isArray(json)
+                    ? json
+                    : (Array.isArray(json?.records) ? json.records : (Array.isArray(json?.data) ? json.data : (Array.isArray(json?.rows) ? json.rows : [])));
+                return rows.map((row, idx) => {
+                    const name = row.student_name || row.studentName || row['الاسم الرباعي'] || row['اسم الطالب'] || '';
+                    const uniId = row.university_id || row.studentId || row.universityId || row['رقم الجلوس / الكود'] || row['الرقم الجامعي'] || '';
+                    const rawEvents = Array.isArray(row.violation_events)
+                        ? row.violation_events
+                        : (Array.isArray(row.violationEvents) ? row.violationEvents : []);
+                    const vDetailsStr = String(row.violationDetails || row.violation_details || row['تفاصيل المخالفات'] || '').trim();
+                    const driveUrl = String(row.drive_url || row.driveUrl || row.fileUrl || row['رابط الاستماع للصوت'] || '').trim();
+                    const createdAt = row.created_at || row.timestamp || row['الطابع الزمني'] || '';
+                    const events = rawEvents.length
+                        ? rawEvents.map((ev, i) => ({
+                            type: ev?.type || ev?.reason || ev?.details || 'مخالفة نزاهة',
+                            occurredAt: ev?.occurredAt || ev?.timestamp || createdAt,
+                            count: i + 1
+                        }))
+                        : (vDetailsStr
+                            ? vDetailsStr.split(' | ').map((t, i) => ({ type: t, occurredAt: createdAt, count: i + 1 }))
+                            : []);
+                    const vCount = Number(row.violations ?? row.violationCount ?? row['عدد مخالفات النزاهة'] ?? events.length ?? 0) || 0;
+                    return normalizeIntegrityRecord({
+                        id: row.id || `gs_${idx}`,
+                        student_name: name,
+                        university_id: uniId,
+                        violations: vCount,
+                        created_at: createdAt,
+                        answers: {
+                            violation_count: vCount,
+                            violation_events: events,
+                            drive_url: driveUrl,
+                            source: 'google_sheets'
+                        }
+                    });
+                }).filter(rec => rec.student_name || rec.university_id);
+            } catch (_e) {
+                return [];
+            }
+        }
+
+        async function loadFacultyIntegrityReport(options = {}) {
+            const forceSheets = Boolean(options && options.forceSheets);
             const rowsEl = document.getElementById('facultyIntegrityRows');
+            const sourceBadgeEl = document.getElementById('facultyIntegritySourceBadge');
             if (!rowsEl) return;
             rowsEl.innerHTML = '<tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr>';
             const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+            const setSource = (label) => { if (sourceBadgeEl) sourceBadgeEl.textContent = `المصدر الحالي: ${label}`; };
 
             try {
-                let { data, error } = await supabaseClient
-                    .from('exam_results')
-                    .select('*')
-                    .order('created_at', { ascending: false })
-                    .limit(500);
+                let records = [];
+                let sourceLabel = 'Supabase (exam_results)';
 
-                if (error) {
-                    const fallbackRes = await supabaseClient.from('exam_results').select('*').limit(500);
-                    data = fallbackRes.data;
-                    error = fallbackRes.error;
+                if (!forceSheets) {
+                    let { data, error } = await supabaseClient
+                        .from('exam_results')
+                        .select('*')
+                        .order('created_at', { ascending: false })
+                        .limit(500);
+
+                    if (error) {
+                        const fallbackRes = await supabaseClient.from('exam_results').select('*').limit(500);
+                        data = fallbackRes.data;
+                        error = fallbackRes.error;
+                    }
+                    if (error) throw error;
+                    records = (data || []).map(normalizeIntegrityRecord);
                 }
-                if (error) throw error;
 
-                let records = (data || []).map(normalizeIntegrityRecord);
+                // Merge or switch to Google Sheet rows
+                const gsRecords = await fetchGoogleSheetIntegrityRows();
+                if (forceSheets) {
+                    records = gsRecords;
+                    sourceLabel = 'Google Sheets (سجل المخالفات / الاستجابات)';
+                } else if (gsRecords.length > 0) {
+                    const existingKeys = new Set(records.map(r => `${String(r.student_name || '').trim()}|${String(r.university_id || '').trim()}|${r._violationCount}`));
+                    let mergedFromSheets = 0;
+                    for (const gRec of gsRecords) {
+                        const k = `${String(gRec.student_name || '').trim()}|${String(gRec.university_id || '').trim()}|${gRec._violationCount}`;
+                        if (!existingKeys.has(k) && gRec._violationCount > 0) {
+                            records.push(gRec);
+                            existingKeys.add(k);
+                            mergedFromSheets++;
+                        }
+                    }
+                    if (!records.length) {
+                        records = gsRecords;
+                        sourceLabel = 'Google Sheets (سجل المخالفات / الاستجابات)';
+                    } else if (mergedFromSheets > 0) {
+                        sourceLabel = 'Supabase + Google Sheets';
+                    }
+                }
 
-                if (!records.length) {
-                    try {
-                        const savedSessionRaw = sessionStorage.getItem('taqyeem_oral_violation_events');
-                        if (savedSessionRaw) {
-                            const savedSession = JSON.parse(savedSessionRaw);
-                            if (Array.isArray(savedSession?.events) && savedSession.events.length > 0) {
-                                records = [{
-                                    student_name: activeOralStudent?.name || 'جلسة حالية (غير محفوظة في قاعدة البيانات)',
-                                    university_id: savedSession.studentId || activeOralStudent?.university_id || '—',
+                // Also merge active session violations if not yet reflected in fetched records
+                try {
+                    const savedSessionRaw = sessionStorage.getItem('taqyeem_oral_violation_events');
+                    if (savedSessionRaw) {
+                        const savedSession = JSON.parse(savedSessionRaw);
+                        if (Array.isArray(savedSession?.events) && savedSession.events.length > 0) {
+                            const activeName = activeOralStudent?.name || 'جلسة حالية';
+                            const activeId = savedSession.studentId || activeOralStudent?.university_id || '—';
+                            const hasMatching = records.some(r =>
+                                String(r.university_id || '').trim() === String(activeId).trim() &&
+                                r._violationCount >= savedSession.events.length
+                            );
+                            if (!hasMatching) {
+                                records.unshift(normalizeIntegrityRecord({
+                                    student_name: activeName,
+                                    university_id: activeId,
                                     violations: savedSession.events.length,
-                                    answers: { violation_count: savedSession.events.length, violation_events: savedSession.events },
-                                    _violationCount: savedSession.events.length,
-                                    _violationEvents: savedSession.events
-                                }];
+                                    answers: { violation_count: savedSession.events.length, violation_events: savedSession.events }
+                                }));
                             }
                         }
-                    } catch (_sessionErr) {}
-                }
+                    }
+                } catch (_sessionErr) {}
 
+                setSource(sourceLabel);
                 window._lastIntegrityRecords = records;
                 const total = records.reduce((sum, r) => sum + r._violationCount, 0);
                 const flagged = records.filter(r => r._violationCount > 0);
@@ -3916,7 +4068,10 @@
                     const events = r._violationEvents;
                     const details = events.length
                         ? events.map(e => {
-                            const timeLabel = e.occurredAt ? ` — <small style="color:var(--text-muted)">${esc(new Date(e.occurredAt).toLocaleString('ar-EG'))}</small>` : '';
+                            const parsedDate = e.occurredAt ? new Date(e.occurredAt) : null;
+                            const timeLabel = parsedDate && !Number.isNaN(parsedDate.getTime())
+                                ? ` — <small style="color:var(--text-muted)">${esc(parsedDate.toLocaleString('ar-EG'))}</small>`
+                                : (e.occurredAt ? ` — <small style="color:var(--text-muted)">${esc(String(e.occurredAt))}</small>` : '');
                             return `<div><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;margin-left:4px"></i>${esc(e.type)}${timeLabel}</div>`;
                         }).join('')
                         : (count > 0 ? 'تم تسجيل العدد؛ تفاصيل الأحداث غير متاحة في هذا السجل' : '<span style="color:#059669">لا توجد مخالفات</span>');
@@ -3928,6 +4083,7 @@
                     </tr>`;
                 }).join('');
             } catch (err) {
+                setSource('تعذر التحميل');
                 setText('facultyIntegrityTotal', '—');
                 setText('facultyIntegrityStudents', '—');
                 setText('facultyIntegrityFlagged', '—');
@@ -4077,8 +4233,12 @@
                                 <tbody id="facultyIntegrityRows"><tr><td colspan="4">جارٍ تحميل سجل النزاهة...</td></tr></tbody>
                             </table>
                         </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                            <span id="facultyIntegritySourceBadge" style="font-size:.8rem;color:var(--text-muted);font-weight:600;">المصدر الحالي: جارٍ التحديد...</span>
+                        </div>
                         <div class="rpt-actions">
-                            <button type="button" class="role-mini-btn" onclick="loadFacultyIntegrityReport()"><i class="fa-solid fa-rotate"></i> تحديث سجل النزاهة</button>
+                            <button type="button" class="role-mini-btn" onclick="loadFacultyIntegrityReport({ forceSheets: false })"><i class="fa-solid fa-rotate"></i> تحديث سجل النزاهة</button>
+                            <button type="button" class="role-mini-btn secondary" onclick="loadFacultyIntegrityReport({ forceSheets: true })"><i class="fa-solid fa-table"></i> جلب / مزامنة من Google Sheets</button>
                             <button type="button" class="role-mini-btn secondary" onclick="exportIntegrityReportCSV()"><i class="fa-solid fa-file-excel"></i> تصدير سجل النزاهة (Excel / CSV)</button>
                         </div>
                         <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">يعرض هذا التقرير المخالفات المحفوظة في جدول exam_results بقاعدة البيانات. ويُرسل عدد المخالفات وتفاصيلها أيضًا مع بيانات التسجيل إلى Google Apps Script.</p>
