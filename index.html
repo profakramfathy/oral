@@ -2463,7 +2463,7 @@
             document.body.classList.add('profile-view-active');
             page.classList.add('active');
             try {
-                history.pushState({ page: 'akram-fathy-mostafa' }, '', '?page=akram-fathy-mostafa');
+                if (window.location.protocol !== 'file:') history.pushState({ page: 'akram-fathy-mostafa' }, '', '?page=akram-fathy-mostafa');
             } catch (_e) {}
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2475,11 +2475,17 @@
             }
             const targetHref = `?page=${encodeURIComponent(pageName)}`;
             try {
-                history.pushState({ page: pageName }, '', targetHref);
+                if (window.location.protocol !== 'file:') history.pushState({ page: pageName }, '', targetHref);
             } catch (_e) {}
 
             if (pageName === 'home') {
                 goHomePage();
+            } else if (pageName === 'quick-entry') {
+                goHomePage();
+                setTimeout(() => {
+                    document.getElementById('quick-entry')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.getElementById('studentFullName')?.focus();
+                }, 60);
             } else if (pageName === 'akram-fathy-mostafa') {
                 openStandaloneProfilePage();
             } else {
@@ -2505,7 +2511,7 @@
             document.getElementById('standaloneProfilePage')?.classList.remove('active');
             document.getElementById('standaloneSubpage')?.classList.remove('active');
             try {
-                history.replaceState(null, '', window.location.pathname);
+                if (window.location.protocol !== 'file:') history.replaceState(null, '', window.location.pathname);
             } catch (_e) {}
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -4763,8 +4769,7 @@
                     details
                 ]);
             });
-            const csv = rows.map(line => line.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('
-');
+            const csv = rows.map(line => line.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
