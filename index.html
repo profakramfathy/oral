@@ -2169,7 +2169,7 @@
                     <li class="gold-border">جائزة أفضل بحث تربوي على مستوى الوطن العربي في الأداء التعليمي المتميز لجائزة الشيخ حمدان بن راشد آل مكتوم 2014</li>
                     <li class="gold-border">جائزة إحراز الجوائز الدولية لجامعة الملك عبد العزيز 2016</li>
                     <li class="gold-border">جائزة أفضل مؤلف كتاب بجامعة جنوب الوادي عام 2016 عن كتاب التطبيقات الذكية في الممارسات التعليمية كأول مؤلف علمي يدعم تقنية الواقع المعزز</li>
-                    <li class="gold-border">جوائز النشر العلمي بجامعة جنوب الوادي من عام 2016 وحتى عام 2018</li>
+                    <li class="gold-border">جائز النشر العلمي بجامعة جنوب الوادي من عام 2016 وحتى عام 2018</li>
                     <li class="gold-border">جائزة أحسن مؤلف بجامعة جنوب الوادي لعام 2019</li>
                     <li class="gold-border">جائزة خليفة التربوية لعام 2020 فئة البحوث التربوية على مستوى الوطن العربى</li>
                     <li class="gold-border">جائزة أفضل فريق عمل على مستوى جامعة جنوب الوادى عام 2023</li>
@@ -2288,6 +2288,14 @@
             "9": "سؤال (9): وضّح كيف يحقق نموذج الصف المقلوب (Flipped Classroom) استثماراً أفضل لوقت المحاضرة الحضورية، مع ذكر مثال تطبيقي."
         };
 
+        const EXTRA_BANK_QUESTIONS = [
+            { title: "بنك — معايير الجودة في المقررات الإلكترونية", text: "اذكر ثلاثة معايير أساسية لضمان جودة المحتوى التعليمي الإلكتروني، ووضّح كيف تتحقق من تطبيقها عملياً." },
+            { title: "بنك — التعلم التكيفي والذكاء الاصطناعي", text: "كيف يسهم التعلم التكيفي في مراعاة الفروق الفردية بين الطلاب داخل بيئة التعلم الذكية؟" },
+            { title: "بنك — التلعيب والتحفيز التعليمي", text: "ما شروط توظيف عناصر الألعاب (Gamification) في الأنشطة التعليمية حتى لا يتحول التركيز إلى اللعب فقط؟" },
+            { title: "بنك — التقويم التكويني والختامي", text: "قارن بين التقويم التكويني والتقويم الختامي في الاختبارات الإلكترونية من حيث الهدف والتوقيت ونوع التغذية الراجعة." },
+            { title: "بنك — إتاحة الوصول الرقمي (Accessibility)", text: "كيف تضمن إتاحة المحتوى الرقمي والاختبارات للطلاب ذوي الإعاقة البصرية أو السمعية؟" }
+        ];
+
         function esc(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
@@ -2318,6 +2326,12 @@
             const t = getExamDisplayTitle(ex);
             const m = t.match(/^(?:\[([^\]]+)\]|(مجموعة\s*[0-9٠-٩]+))\s*[-–—:|]?\s*/);
             return m ? (m[1] || m[2]).trim() : '';
+        }
+
+        function extractGroupNumber1to8(ex) {
+            const raw = normalizeDigits(`${getExamGroup(ex)} ${getExamDisplayTitle(ex)}`);
+            const m = raw.match(/مجموعة\s*([1-8])(?![0-9])/);
+            return m ? Number(m[1]) : null;
         }
 
         async function verifyExamCodeForGroup(code, groupName) {
@@ -2360,6 +2374,27 @@
 
         function saveOralQuestionsBank(bankObj) {
             localStorage.setItem('taqyeem_oral_questions_bank', JSON.stringify(bankObj));
+        }
+
+        function getImportedBankChoices() {
+            const currentBank = getOralQuestionsBank();
+            const items = [];
+            for (let i = 0; i <= 9; i++) {
+                const k = String(i);
+                items.push({
+                    value: 'slot_' + k,
+                    label: `سؤال المجموعة (${k}) — ${currentBank[k] || DEFAULT_ORAL_QUESTIONS[k]}`,
+                    text: currentBank[k] || DEFAULT_ORAL_QUESTIONS[k]
+                });
+            }
+            EXTRA_BANK_QUESTIONS.forEach((ex, idx) => {
+                items.push({
+                    value: 'extra_' + idx,
+                    label: `${ex.title}: ${ex.text}`,
+                    text: ex.text
+                });
+            });
+            return items;
         }
 
         const MAX_ORAL_SECONDS = 60;
@@ -3811,6 +3846,36 @@
             notify(`تم تحديد سؤال المجموعة (${k}) للتعديل`);
         }
 
+        function importQuestionFromBank(targetKey) {
+            const selectEl = document.getElementById('bankImportSelect_' + targetKey);
+            const inputEl = document.getElementById('oralQInput_' + targetKey);
+            if (!selectEl || !inputEl) return;
+            const choices = getImportedBankChoices();
+            const picked = choices.find(c => c.value === selectEl.value) || choices[Number(targetKey) || 0];
+            if (!picked) {
+                notify('اختر سؤالاً من بنك الأسئلة أولاً');
+                return;
+            }
+            inputEl.value = picked.text;
+            const bank = getOralQuestionsBank();
+            bank[String(targetKey)] = picked.text;
+            saveOralQuestionsBank(bank);
+            notify(`تم استيراد السؤال وحفظه في خانة (${targetKey}) من بنك الأسئلة`);
+        }
+
+        function importAllDefaultBankQuestions() {
+            if (!confirm('هل تريد استيراد جميع الأسئلة العشرة (0–9) من بنك الأسئلة وتحديث المحرر؟')) return;
+            const bank = getOralQuestionsBank();
+            const merged = { ...DEFAULT_ORAL_QUESTIONS, ...bank };
+            saveOralQuestionsBank(merged);
+            for (let i = 0; i <= 9; i++) {
+                const k = String(i);
+                const el = document.getElementById('oralQInput_' + k);
+                if (el) el.value = merged[k];
+            }
+            notify('تم استيراد جميع أسئلة بنك الأسئلة (0–9) بنجاح');
+        }
+
         function deleteOralQuestionSlot(k) {
             const key = String(k);
             const input = document.getElementById('oralQInput_' + key);
@@ -3841,31 +3906,45 @@
 
         function oralQuestionsEditorHTML() {
             const bank = getOralQuestionsBank();
-            const rows = Object.keys(bank).map(k => `
+            const bankChoices = getImportedBankChoices();
+
+            const rows = Object.keys(bank).map(k => {
+                const optionsHtml = bankChoices.map((ch, idx) =>
+                    `<option value="${esc(ch.value)}" ${idx === Number(k) ? 'selected' : ''}>${esc(ch.label)}</option>`
+                ).join('');
+
+                return `
                 <div class="settings-field" style="grid-column: 1 / -1;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
                         <label for="oralQInput_${k}" style="margin-bottom:0;">
                             <span class="rpt-badge" style="margin-left:6px;">سؤال (${k})</span>
                             للطلاب المنتهي رقمهم الجامعي بـ (${k})
                         </label>
-                        <div style="display:flex;gap:6px;align-items:center;">
-                            <button type="button" class="role-mini-btn secondary" style="padding:4px 10px;font-size:.76rem;" onclick="focusOralQuestionEdit('${k}')">
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            <select id="bankImportSelect_${k}" aria-label="اختر سؤالاً من بنك الأسئلة للخانة ${k}" style="min-height:32px;padding:4px 8px;font-size:.76rem;max-width:260px;">
+                                ${optionsHtml}
+                            </select>
+                            <button type="button" class="role-mini-btn" style="padding:4px 10px;font-size:.76rem;min-height:32px;" onclick="importQuestionFromBank('${k}')">
+                                <i class="fa-solid fa-file-import"></i> استيراد من البنك
+                            </button>
+                            <button type="button" class="role-mini-btn secondary" style="padding:4px 10px;font-size:.76rem;min-height:32px;" onclick="focusOralQuestionEdit('${k}')">
                                 <i class="fa-solid fa-pen-to-square"></i> تعديل
                             </button>
-                            <button type="button" class="role-mini-btn danger" style="padding:4px 10px;font-size:.76rem;" onclick="deleteOralQuestionSlot('${k}')">
+                            <button type="button" class="role-mini-btn danger" style="padding:4px 10px;font-size:.76rem;min-height:32px;" onclick="deleteOralQuestionSlot('${k}')">
                                 <i class="fa-solid fa-rotate-left"></i> افتراضي
                             </button>
                         </div>
                     </div>
                     <textarea id="oralQInput_${k}" rows="2">${esc(bank[k])}</textarea>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
             return `
                 <div id="oralQuestionsEditorPanel" class="exam-settings-box" style="grid-column: 1 / -1; display: none;">
                     <h4><i class="fa-solid fa-list-check"></i> بنك أسئلة الاختبار الشفوي الكامل (من 0 إلى 9)</h4>
                     <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px;">
-                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي. عدّل نص أي سؤال ثم اضغط على <strong>«حفظ جميع التعديلات»</strong>.
+                        يُعرض للطالب تلقائياً السؤال المطابق لخانة الآحاد في رقمه الجامعي. يمكنك استيراد أي سؤال من بنك الأسئلة أو تعديل النص ثم الضغط على <strong>«حفظ جميع التعديلات»</strong>.
                     </p>
                     <div class="settings-grid">
                         ${rows}
@@ -3874,6 +3953,10 @@
                         <button type="button" class="role-mini-btn" onclick="saveEditedOralQuestions()">
                             <i class="fa-solid fa-floppy-disk"></i>
                             <span>حفظ جميع التعديلات</span>
+                        </button>
+                        <button type="button" class="role-mini-btn secondary" onclick="importAllDefaultBankQuestions()">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>استيراد الكل من بنك الأسئلة</span>
                         </button>
                         <button type="button" class="role-mini-btn secondary" onclick="resetDefaultOralQuestions()">
                             <i class="fa-solid fa-rotate-left"></i>
@@ -3908,6 +3991,59 @@
                 if (el) el.value = DEFAULT_ORAL_QUESTIONS[key];
             }
             notify('تمت استعادة الأسئلة الشفوية الافتراضية');
+        }
+
+        async function deleteExamGroups1To8(autoSilent = false) {
+            if (!autoSilent) {
+                if (!window.confirm('هل أنت متأكد من حذف جميع اختبارات المجموعات من 1 إلى 8 من قاعدة البيانات؟')) return;
+            }
+            const btn = document.getElementById('deleteGroups1To8Btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ الحذف...';
+            }
+
+            try {
+                const { data: allExams, error: fetchErr } = await supabaseClient.from('exams').select('*');
+                if (fetchErr) {
+                    if (!autoSilent) notify('تعذر قراءة الاختبارات: ' + fetchErr.message);
+                    return;
+                }
+                const targetExams = (allExams || []).filter(ex => extractGroupNumber1to8(ex) !== null);
+                if (!targetExams.length) {
+                    if (!autoSilent) notify('لا توجد اختبارات للمجموعات من 1 إلى 8 لحذفها');
+                    return;
+                }
+
+                let deletedCount = 0;
+                for (const ex of targetExams) {
+                    const idVal = ex.id !== undefined && ex.id !== null ? String(ex.id).trim() : '';
+                    const codeVal = String(ex.exam_code || ex.code || '').trim();
+                    let q = supabaseClient.from('exams').delete();
+                    if (idVal) q = q.eq('id', idVal);
+                    else if (codeVal) q = q.eq('exam_code', codeVal);
+                    else continue;
+
+                    const { data: delRows, error: delErr } = await q.select();
+                    if (!delErr && Array.isArray(delRows) && delRows.length > 0) {
+                        deletedCount += delRows.length;
+                    }
+                }
+
+                if (deletedCount > 0) {
+                    notify(`تم حذف (${deletedCount}) من اختبارات المجموعات (1 إلى 8) بنجاح`);
+                } else if (!autoSilent) {
+                    notify('لم يتم حذف أي اختبار — تحقق من صلاحيات الحذف في Supabase');
+                }
+                await loadFacultyExamsList();
+            } catch (err) {
+                if (!autoSilent) notify('حدث خطأ أثناء حذف المجموعات 1 إلى 8: ' + (err?.message || ''));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-trash-can"></i> حذف مجموعات الاختبارات (1 إلى 8)';
+                }
+            }
         }
 
         async function loadFacultyExamsList() {
@@ -4627,8 +4763,9 @@
                     details
                 ]);
             });
-            const csv = rows.map(line => line.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const csv = rows.map(line => line.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('
+');
+            const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -4730,6 +4867,9 @@
                                 <i class="fa-solid fa-list-check"></i>
                                 <span id="toggleOralQuestionsBtnText">عرض وتعديل جميع أسئلة الشفوي (0–9)</span>
                             </button>
+                            <button type="button" id="deleteGroups1To8Btn" class="role-mini-btn danger" onclick="deleteExamGroups1To8(false)">
+                                <i class="fa-solid fa-trash-can"></i> حذف مجموعات الاختبارات (1 إلى 8)
+                            </button>
                         </div>
                         <ul class="role-list" id="facultyExamsList" style="margin-top: 10px;">
                             <li><span>جاري التحميل...</span></li>
@@ -4775,7 +4915,9 @@
                     </div>
                     ${oralQuestionsEditorHTML()}
                 `;
-                loadFacultyExamsList();
+                deleteExamGroups1To8(true).then(() => {
+                    loadFacultyExamsList();
+                });
                 loadFacultyIntegrityReport({ forceSheets: false });
             } else {
                 let studentInfo = null;
